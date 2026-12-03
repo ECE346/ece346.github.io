@@ -31,7 +31,7 @@ Please name your repository as ece346-lastname, using all lowercase letters. Thi
 
 ### Enable SSH Connection to Your GitHub Account
 
-Skip this section and go [here](CloneRepo) if you already have set up the SSH connection to your GitHub account. 
+Skip this section and go [here](#CloneRepo) if you already have set up the SSH connection to your GitHub account. 
 
 1. Open `Git Bash` and generate a new SSH key, replacing `"your_email@example.com"` with your actual GitHub email address:
 
@@ -86,7 +86,7 @@ Skip this section and go [here](CloneRepo) if you already have set up the SSH co
 
 1. Create a new folder named `ece346_wksp` in your home directory, e.g., `C:\Users\stanley.baek\ece346_wksp`.
 1. Right-click on the `ece346_wksp` folder and select `Git Bash Here` from the menu.   
-1. From the GitHub repository you created in this [section](CreateRepo), click Clone and copy the command that begins with `git clone` by clicking on the `copy` button as shown below.
+1. From the GitHub repository you created in this [section](#CreateRepo), click Clone and copy the command that begins with `git clone` by clicking on the `copy` button as shown below.
     ```{image} ./figures/GitClone.png
     :width: 320
     :align: center
@@ -189,7 +189,7 @@ Skip this section and go [here](CloneRepo) if you already have set up the SSH co
 There are also many third-party graphical user interface (GUI) clients for Git. Explore options at <a href="https://git-scm.com/downloads/guis" target="_blank">Git-SCM GUIs</a>.
 ```
 
-```{Attention} 
+```{attention} 
 It is your responsibility to verify that your files have been successfully pushed to your GitHub repository. Always visit your GitHub repository after pushing your assignments to ensure everything is correctly uploaded.
 ```
 
