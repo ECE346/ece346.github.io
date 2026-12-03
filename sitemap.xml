@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="http://pre.render/sitemap_style.xsl" ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://pre.render</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/syllabus</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/schedule</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/ai-policy</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/softwaresetup</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/dijkstra</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/faq</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/glossary</loc>
+  </url>
+</urlset>
