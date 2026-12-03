@@ -1,4 +1,5 @@
 jupyter-book>=2.0
+openpyxl
 pre-commit
 # Uncomment if using mermaid diagrams
 # sphinxcontrib.mermaid
