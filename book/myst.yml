@@ -4,24 +4,20 @@ project:
   authors:
     - name: Stan Baek
   copyright: '2025'
-  github: USAFA-ECE/ece346
+  github: ECE346/ece346
   exports:
     - format: pdf
       template: plain_latex_book
       output: exports/ece346.pdf
   toc:
     - file: intro.md
-    - title: Course Info
-      children:
-        - file: syllabus.md
-        - file: schedule.md
-        - file: AI_policy.md
-        - file: SoftwareSetup.md
-        - file: Dijkstra.md
-        - file: faq.md
-    - title: Supplementary
-      children:
-        - file: glossary.md
+    - file: syllabus.md
+    - file: schedule.md
+    - file: AI_policy.md
+    - file: SoftwareSetup.md
+    - file: Dijkstra.md
+    - file: faq.md
+    - file: glossary.md
 site:
   options:
     logo: ece346.png
