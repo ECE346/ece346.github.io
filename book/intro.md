@@ -6,16 +6,16 @@
 ![office](https://img.shields.io/badge/Office-Fairchild%202E38-red)
 [![web](https://img.shields.io/badge/Web-stanbaek.github.io-orange)](https://stanbaek.github.io)
 
-[![name](https://img.shields.io/badge/Instructor-LtCol%20James%20Trimble-blue)](https://stanbaek.github.io)
-![office](https://img.shields.io/badge/Office-Fairchild%202E46C-red)
+[![name](https://img.shields.io/badge/Instructor-Col%20Juan%20Jurado-blue)](https://www.usafa.edu/facultyprofile/?smid=18247)
+![office](https://img.shields.io/badge/Office-Fairchild%202F6A-red)
 
 
 ## 📝 Course information
-- **Course Goal**: Cadets completing ECE 346 should be able to recognize and apply mathematical methods of modeling and solution in engineering practice. Specifically, they should develop the mathematical abilities to succeed in advanced Electrical Engineering courses.
+- **Course Goal**: Cadets completing ECE 346 will be able to identify and apply mathematical methods to model and solve a range of engineering problems. The course is designed to develop the mathematical proficiency necessary for success in advanced Electrical and Computer Engineering courses.
 
-- **Prerequisites**: Math 243 and Math 245
+- **Prerequisites**: Math 243, Math 245, and Data Sci 220
 - **Course Text**:  Textbooks can be found [here](#syllabus:Textbooks), and reading materials/labs are posted on [Schedule](schedule.md).
-- **Syllabus**: Posted [here](syllabus.md).
+- **Syllabus**: Posted [here](ECE346_Syllabus_2027.pdf).
 - **Course Schedule**: Posted [here](schedule.md) and subject to change.
 
 ## 📡 Communication
