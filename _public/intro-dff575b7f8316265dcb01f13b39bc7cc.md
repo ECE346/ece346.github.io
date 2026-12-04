@@ -3,7 +3,7 @@
 ```{note} Disclaimer
 The contents of this website are for educational use only and do not necessarily reflect the official policy or position of the United States Air Force Academy, the Department of the Air Force, or the U.S. Government.
 ```
-
+ 
 ## 👨‍🏫 Instructors
 [![name](https://img.shields.io/badge/Instructor-Dr.%20Stan%20Baek-blue)](https://stanbaek.github.io)
 ![office](https://img.shields.io/badge/Office-Fairchild%202E38-red)
