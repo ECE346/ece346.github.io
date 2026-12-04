@@ -11,6 +11,8 @@ project:
       output: exports/ece346.pdf
   toc:
     - file: intro.md
+    - title: Course Info
+      url: https://ece346.github.io/
     - file: schedule.md
     - file: AI_policy.md
     - file: SoftwareSetup.md
