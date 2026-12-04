@@ -74,10 +74,9 @@ You are encouraged to use AI tools (such as ChatGPT, Gemini, Copilot, etc.) to *
 
 ## 📄 Documentation Requirements
 
-- All help received on work submitted for grading must be documented in accordance with the course documentation policy. 
+All help received on work submitted for grading must be documented in accordance with the course documentation policy. 
 
-You must document all help received from any sources other than your instructor or instructor-provided course materials (including your textbook). 
-
+- You must document all help received from any sources other than your instructor or instructor-provided course materials (including your textbook). 
 - Each documentation statement must be specific enough that it explicitly describes what assistance was provided, how it was used in completing the assignment, and who provided the assistance.
 - If no help was received on this assignment, the documentation statement must state “None.”
 - If you checked answers with anyone, you must document with whom on which problems. You must document whether you made any changes or not.  If you did make changes, you must document the problems you changed and the reasons why.
