@@ -11,7 +11,6 @@ project:
       output: exports/ece346.pdf
   toc:
     - file: intro.md
-    - file: syllabus.md
     - file: schedule.md
     - file: AI_policy.md
     - file: SoftwareSetup.md
@@ -23,4 +22,5 @@ site:
     logo: ece346.png
     favicon: favicon.ico
     folders: true
+    hide_authors: true
   template: book-theme
