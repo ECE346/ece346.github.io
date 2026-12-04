@@ -13,7 +13,7 @@
 - **Course Goal**: Cadets completing ECE 346 will be able to identify and apply mathematical methods to model and solve a range of engineering problems. The course is designed to develop the mathematical proficiency necessary for success in advanced Electrical and Computer Engineering courses.
 
 - **Prerequisites**: Math 243, Math 245, and Data Sci 220
-- **Course Text**:  Textbooks can be found [here](Textbooks), and reading materials/labs are posted on [Schedule](schedule.md).
+- **Course Text**:  Textbooks can be found [here](#Textbooks), and reading materials/labs are posted on [Schedule](schedule.md).
 - **Syllabus**: Posted [here](ECE346_Syllabus_2027.pdf).
 - **Course Schedule**: Posted [here](schedule.md) and subject to change.
 
