@@ -1,9 +1,5 @@
 # ECE 346 Engineering Math
 
-```{note} Disclaimer
-The contents of this website are for educational use only and do not necessarily reflect the official policy or position of the United States Air Force Academy, the Department of the Air Force, or the U.S. Government.
-```
- 
 ## 👨‍🏫 Instructors
 [![name](https://img.shields.io/badge/Instructor-Dr.%20Stan%20Baek-blue)](https://stanbaek.github.io)
 ![office](https://img.shields.io/badge/Office-Fairchild%202E38-red)
@@ -115,3 +111,7 @@ For missed GRs, the following policies are outlined in USAFA FOI 537-3:
 
 ## Miscellaneous
 This course is designed to help in your development as an engineer.  Feel free to provide feedback on the lessons and labs at any time.  If you have ideas to improve or enhance the course, please let me know.  The class builds on concepts from the prerequisites, so it is important for you to seek help as soon as you need it.  Procrastination is truly the enemy in a design course.  A little foresight and planning and a lot of effort will result in an extremely rewarding experience serving as the basis for future engineering design work.
+
+```{note} Disclaimer
+The contents of this website are for educational use only and do not necessarily reflect the official policy or position of the United States Air Force Academy, the Department of the Air Force, or the U.S. Government.
+```
