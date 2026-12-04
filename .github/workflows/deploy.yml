@@ -33,6 +33,10 @@ jobs:
       # Build the book
       - name: Build the book
         working-directory: book
+        env:
+          # Use the same loopback address for the content server and renderer.
+          HOST: '127.0.0.1'
+          NODE_OPTIONS: '--dns-result-order=ipv4first'
         run: jupyter book build --html --ci
 
       - name: Upload book as artifact
