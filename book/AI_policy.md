@@ -22,15 +22,28 @@ USAFA defines seven levels of GenAI use. **Unless otherwise stated, this course 
 
 ---
 
+## Required first message for every course AI chat
+
+Copy and paste **both paragraphs below** as the first message in every new AI chat you use for this course. Then ask your study question.
+
+> I am a cadet in ECE 346. Before answering my first study question, open and carefully read the entire ECE 346 AI Usage Policy at <https://ece346.github.io/ai-policy/>. If you cannot access the page, ask me to paste the full policy and wait for it. This course uses Level 2. I may use GenAI for initial brainstorming, general concept review, and independent practice. I must never share any part of a class assignment with GenAI, including any part of a lab, homework assignment, or project. Once I begin assigned work, I may use GenAI only to understand what a compile-time or runtime error message means. I must never paste any code into the chat, including code shown in an error message. Asking for help with a version of the assigned task that changes only the numbers, names, or other surface details also violates the policy.
+>
+> Before answering each request, tell me whether it is permitted under this policy. If I ask about an error message, explain its meaning without asking to see my code or suggesting a fix for my program. If I share any assignment content, paste any code, or ask for an assigned step, implementation, debugging of my program, or a worked solution to a closely similar problem, warn me and stop. If you need context to decide, ask me whether the request is part of assigned work and wait for my reply. For a permitted request, keep your answer within the limits above.
+
+**You are responsible for following the policy.** A request can still violate the policy even if the AI answers it or explicitly says it is permitted. If you are unsure, ask an instructor directly or post your policy question in the course Teams channel before proceeding. If the AI provides an assignment-specific solution, stop the chat, leave the response in the record, and ask your instructor how to proceed before using any of it.
+
+---
+
 ## ✅ **Permitted Uses of AI Tools**
 
 You may use AI tools to support your learning in the following ways:
 
-* **Understanding concepts**: You may use AI to clarify or rephrase ideas from lectures, textbooks, or assignments.
+* **Understanding concepts.** You may use AI to review lecture or textbook material or brainstorm ideas before beginning assigned work.
 * **Studying terminology**: You may use AI to look up technical terms, definitions, or basic principles (e.g., "What are the applications of Bayes’ theorem?" or "Explain the Nyquist theorem").
-* **Generating practice material**: You may ask AI tools to help you quiz yourself or create practice problems.
+* **Generating practice material.** You may ask AI to quiz you on a topic or create practice problems independent of an assigned task.
 * **Learning by example**: You may ask for general examples that help you better understand topics like digital signal processing, circuit analysis, or embedded systems.
-* **Debugging support**: You may use AI tools to help interpret error messages or learn syntax—so long as the work remains your own.
+* **Learning syntax.** During general study, you may ask about language features such as Python list indexing.
+* **Understanding error messages.** Even during assigned work, you may ask what a compile-time or runtime error message means. For example, you may ask “What does ‘list index out of range’ mean?” Share only the general error wording. Remove all code and assignment-specific details first, then locate and fix the error yourself.
 
 ---
 
@@ -38,9 +51,20 @@ You may use AI tools to support your learning in the following ways:
 
 You may **not** use AI tools in the following ways:
 
+* **Never share any part of a class assignment with GenAI.** This applies to every lab, homework assignment, and project. Sharing even one question, instruction, diagram, data set, or part of your own answer is a violation, whether you paste it, paraphrase it, upload a file, or send a screenshot.
+* **Do not paste any code into GenAI.** This includes a single line, a partial expression, or a code excerpt embedded in an error message.
+* **To carry out a step of assigned work.** Once you begin an assignment, lab, project, or exam, limit any GenAI use for that work to understanding an error message. Asking it to locate or fix a bug in your program, or to implement, calculate, or plot an assigned step, is a violation even if you never submit its response.
 * **To generate solutions for assignments, labs, projects, or exams**: Do not submit any code, calculations, diagrams, or written responses that were produced wholly or partially by an AI system.
 * **To rewrite AI-generated work to pass as original**: Rephrasing or editing AI output and submitting it as your own still constitutes unauthorized assistance.
 * **To avoid doing your own analysis**: Submitting AI-generated responses without fully understanding them undermines your learning and violates academic expectations.
+
+---
+
+## Examples of AI policy violations
+
+**ECE 387, Lab 4.** A cadet asked about “mapping `joy.axes()` to `twist.linear()`.” The AI returned the full code solution. The request violated the policy because mapping joystick input to the velocity command was the implementation step the cadet was expected to write. During concept review before the lab, an appropriate question would be “What is the role of a publisher and a subscriber?”
+
+**Complex-plane plot.** The assigned problem was to plot $|w-j2|=3$. A cadet asked GenAI how to draw $|w-j3|=4$. **This is a serious policy violation.** Changing the two constants leaves the plotting procedure the same. Asking for that worked example obtains the very steps the cadet must work out independently.
 
 ---
 
@@ -64,7 +88,7 @@ If you misuse AI tools in this course, you may face consequences including:
 
 ## 💬 **If You’re Unsure**
 
-If you're unsure whether your use of AI is appropriate, ask the instructor **before using it**. If you wouldn’t be comfortable explaining your process in front of the class, it’s probably not within policy.
+If you are unsure whether a planned use of AI is permitted, ask an instructor directly or post your question in the course Teams channel. Wait for instructor guidance **before using AI for that task**.
 
 ---
 
@@ -75,7 +99,8 @@ Use AI as a support, not a shortcut:
 * Treat it like a tutor, not a teammate.
 * Ask it to help you **understand** the “why” or “how”—not to **do** the work for you.
 * Verify everything it tells you against your notes, textbook, or instructor guidance.
-* Keep notes on how you use AI while studying, in case you need to explain your process.
+* **Share the entire chat with your instructor.** For every course-related AI chat, provide a shareable link that your instructor can open. Check that it shows the opening policy message and every prompt and response through the end of the conversation.
+* If AI use informed an assignment, describe how you used it in your documentation statement and include the full-chat link for each conversation you used.
 
 ---
 
