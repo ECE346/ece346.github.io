@@ -58,7 +58,7 @@ Electrical and Computer Engineering courses are contract graded using the follow
 
 ## 🤖 AI Usage Policy
 
-You are encouraged to use AI tools (such as ChatGPT, Gemini, Copilot, etc.) to **support your understanding** of course concepts—such as reviewing terminology, clarifying ideas, or generating practice problems. However, using AI to **generate answers, code, or reports** for assignments, projects, or exams is strictly prohibited and will be treated as a violation of academic integrity. All submitted work must reflect your own effort and understanding. For the full policy and examples of acceptable vs. unacceptable use, visit: [AI Usage Policy](AI_policy) 
+You are encouraged to use AI tools (such as Claude, ChatGPT, Gemini, Copilot, etc.) to **support your understanding** of course concepts—such as reviewing terminology, clarifying ideas, or generating practice problems. However, using AI to **generate answers, code, or reports** for assignments, projects, or exams is strictly prohibited and will be treated as a violation of academic integrity. All submitted work must reflect your own effort and understanding. For the full policy and examples of acceptable vs. unacceptable use, visit: [AI Usage Policy](AI_policy) 
 
 ## ⏰ Late Policy:  
 **All work is due as shown on Gradescope. If problems arise with graded assignments, see your instructor in advance.**
