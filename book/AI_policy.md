@@ -53,10 +53,10 @@ You may **not** use AI tools in the following ways:
 
 * **Never share any part of a class assignment with GenAI.** This applies to every lab, homework assignment, and project. Sharing even one question, instruction, diagram, data set, or part of your own answer is a violation, whether you paste it, paraphrase it, upload a file, or send a screenshot.
 * **Do not paste any code into GenAI.** This includes a single line, a partial expression, or a code excerpt embedded in an error message.
-* **To carry out a step of assigned work.** Once you begin an assignment, lab, project, or exam, limit any GenAI use for that work to understanding an error message. Asking it to locate or fix a bug in your program, or to implement, calculate, or plot an assigned step, is a violation even if you never submit its response.
-* **To generate solutions for assignments, labs, projects, or exams**: Do not submit any code, calculations, diagrams, or written responses that were produced wholly or partially by an AI system.
-* **To rewrite AI-generated work to pass as original**: Rephrasing or editing AI output and submitting it as your own still constitutes unauthorized assistance.
-* **To avoid doing your own analysis**: Submitting AI-generated responses without fully understanding them undermines your learning and violates academic expectations.
+* **To carry out or debug a step of assigned work.** Once you begin an assignment, lab, project, or exam, limit any GenAI use for that work to understanding an error message. Asking it to locate or fix a bug in your program, or to implement, calculate, or plot an assigned step, is a violation even if you never submit its response.
+* **To generate solutions or code for assignments, labs, projects, or exams**: Do not submit any code, calculations, diagrams, or written responses that were produced wholly or partially by an AI system. This includes both AI-generated and AI-assisted code.
+* **To edit your work, or to rewrite AI-generated work to pass as original**: Do not use AI to edit your writing or technical content. Rephrasing or editing AI output and submitting it as your own also constitutes unauthorized assistance.
+* **To check your solutions or avoid doing your own analysis**: Do not ask AI to check your solutions, even after you have completed the work. Submitting AI-generated responses without fully understanding them undermines your learning and violates academic expectations.
 
 ---
 
