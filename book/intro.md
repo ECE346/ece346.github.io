@@ -39,7 +39,7 @@ The **Grade distribution** for this course is shown below.
 |------------------------|-------------|------------------------|-------------|
 |     GR (1)             |     40%     |     GRs (3)            |     45%     |
 |     Homework           |     40%     |     Homework           |     20%     |
-|     Quizzes            |     30%     |     Quizzes            |     10%     |
+|     Quizzes            |     20%     |     Quizzes            |     10%     |
 |                        |             |     Final              |     25%     |
 |     Total              |     100%    |     Total              |     100%    |
 
