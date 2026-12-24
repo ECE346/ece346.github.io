@@ -22,7 +22,7 @@ USAFA defines seven levels of GenAI use. **Unless otherwise stated, this course 
 
 ---
 
-## Required first message for every course AI chat
+## Required first message whenever you use AI for ECE 346
 
 Copy and paste **both paragraphs below** as the first message in every new AI chat you use for this course. Then ask your study question.
 
