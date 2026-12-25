@@ -14,7 +14,7 @@
 
 - **Prerequisites**: Math 243, Math 245, and Data Sci 220
 - **Course Text**:  Textbooks can be found [here](#Textbooks), and reading materials/labs are posted on [Schedule](schedule.md).
-- **Syllabus**: Posted [here](ECE346_Syllabus_2027.pdf).
+- **Syllabus**: The official syllabus is posted on MS Teams.
 - **Course Schedule**: Posted [here](schedule.md) and subject to change.
 
 (Textbooks)=
@@ -74,13 +74,11 @@ You are encouraged to use AI tools (such as Claude, ChatGPT, Gemini, Copilot, et
 
 ## 📄 Documentation Requirements
 
-All help received on work submitted for grading must be documented in accordance with the course documentation policy. 
-
-- You must document all help received from any sources other than your instructor or instructor-provided course materials (including your textbook). 
-- Each documentation statement must be specific enough that it explicitly describes what assistance was provided, how it was used in completing the assignment, and who provided the assistance.
-- If no help was received on this assignment, the documentation statement must state “None.”
+**Documentation Requirements**: You must document all help received from any sources other than your instructor or instructor-provided course materials (including your textbook). 
+- Each documentation statement must be specific enough to explicitly describe what assistance was provided, how it was used to complete the assignment, and who provided the assistance.
+- If no help was received on this assignment, the documentation statement must state "None."
 - If you checked answers with anyone, you must document with whom on which problems. You must document whether you made any changes or not.  If you did make changes, you must document the problems you changed and the reasons why.
-- Vague documentation statements will result in a 5% deduction on the assignment.
+- Vague documentation statements will result in a 10% deduction on the assignment.
 
 ## Collaboration Policy
 
@@ -102,11 +100,13 @@ When a cadet is absent on the day that an assignment is due, or on the date of a
 - Unscheduled Absence: If a cadet misses a graded event for an unscheduled reason such as AOC approved bedrest or a family emergency, the cadet must complete all work on the first full class day that they return to duty in order to avoid a late penalty.  For example, if a cadet is on AOC bedrest for a GR on M17 and can return to duty on T17 or M18, the cadet is expected to make up the work by M18.
 - Unique Circumstances: For circumstances that do not fall under either of these broad categories (e.g. concussion protocol), the cadet is expected to communicate early and often with the instructor.  The instructor and course director will work with the cadet on a course of action.
 
-## Exams and Quizzes  
-All exams and quizzes are closed textbook and notes.  Quizzes will be given at instructor discretion.  Testable material includes any concepts from the labs, lectures, exercises, homework, and assigned readings.  Not all testable concepts will necessarily be covered in class (e.g., readings).
+## 📝 Exams and Quizzes  
+All exams and quizzes are closed book and notes.  Quizzes are unannounced (pop-up) and given at instructor discretion.  Testable material includes any concepts from the labs, lectures, exercises, and assigned readings.  **Not all testable concepts will necessarily be covered in class (e.g., readings).**
+
+
 For missed GRs, the following policies are outlined in USAFA FOI 537-3:
 - Scheduled Absence - If you know that you will be unable to take the GR during the scheduled GR period, you are required to inform your instructor as soon as possible before the GR and to schedule a make-up exam.
-- Unscheduled Absence - If you miss the GR for reasons beyond your control (e.g. hospitalization, emergency leave, delayed field trip return, etc.), you must contact ESEC (x3190) within two working days to schedule a makeup.  Exceptions can only be granted by the Department Head.
+- Unscheduled Absence - If you miss the GR for reasons beyond your control (e.g. hospitalization, emergency leave, delayed field trip return, etc.), you must contact DFEC (x3190) within two working days to schedule a makeup.  Exceptions can only be granted by the Department Head.
 
 ## Miscellaneous
 This course is designed to help in your development as an engineer.  Feel free to provide feedback on the lessons and labs at any time.  If you have ideas to improve or enhance the course, please let me know.  The class builds on concepts from the prerequisites, so it is important for you to seek help as soon as you need it.  Procrastination is truly the enemy in a design course.  A little foresight and planning and a lot of effort will result in an extremely rewarding experience serving as the basis for future engineering design work.
