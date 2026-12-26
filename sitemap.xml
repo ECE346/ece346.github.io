@@ -11,12 +11,15 @@
     <loc>http://pre.render/ai-policy</loc>
   </url>
   <url>
+    <loc>http://pre.render/logic</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/proofs</loc>
+  </url>
+  <url>
     <loc>http://pre.render/softwaresetup</loc>
   </url>
   <url>
     <loc>http://pre.render/faq</loc>
-  </url>
-  <url>
-    <loc>http://pre.render/glossary</loc>
   </url>
 </urlset>

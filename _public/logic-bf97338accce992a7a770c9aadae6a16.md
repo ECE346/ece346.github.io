@@ -1,10 +1,8 @@
-# 📖 Glossary
+# 🧠 Mathematical Logic
 
-## Glossary of Logical Terms
+## Propositions and Predicates
 
-### Propositions and Predicates
-
-#### Proposition
+### Proposition
 **DEF:** A **proposition** is a declarative statement that is either *true* or *false*, but not both.
 
 It makes an assertion about reality and can be evaluated for truth. The linguistic form (English, math symbols, etc.) doesn’t matter; what matters is whether the content has a definite truth value.
@@ -23,7 +21,7 @@ It makes an assertion about reality and can be evaluated for truth. The linguist
 
 ---
 
-#### Simple (Non-Compound) Proposition
+### Simple (Non-Compound) Proposition
 **DEF:** A **simple proposition** (or **atomic proposition**) is a proposition that contains no logical connectives, so it cannot be broken down into smaller propositions.
 
 Words such as "and" do not always act as logical connectives.
@@ -43,7 +41,7 @@ Words such as "and" do not always act as logical connectives.
 
 ---
 
-#### Compound Proposition
+### Compound Proposition
 **DEF:** A **compound proposition** is a proposition formed from **one or more** propositions using logical connectives: **not** ($\neg$), **and** ($\land$), **or** ($\lor$), **if...then** ($\to$), and **if and only if** ($\leftrightarrow$).
 
 Its truth value is determined by the truth values of its component propositions.
@@ -62,7 +60,7 @@ Its truth value is determined by the truth values of its component propositions.
 
 ---
 
-#### Predicate
+### Predicate
 **DEF:** A **predicate** is a property of a subject or a relation among subjects, such as "is mortal" or "is taller than".
 
 It is written as a function, such as $\text{Mortal}(x)$ or $\text{Taller}(x, y)$, that gives a truth value when applied to specific subjects.
@@ -96,7 +94,7 @@ A predicate becomes a proposition in two ways:
 
 ---
 
-#### Propositional Function
+### Propositional Function
 
 **DEF:** A **propositional function** is a statement containing one or more variables that becomes a **proposition** when every variable is either assigned a value from its **domain** (the set of values it can take) or bound by a quantifier ($\forall$ or $\exists$).
 
@@ -118,13 +116,17 @@ Until then, it is neither true nor false.
 * $x + 2$ - an expression that gives a number, not a truth value, when $x$ is assigned a value.
 * "Is $x$ even?" - a question, even after $x$ is assigned a value.
 
+**Notation:** Use a colon, not an equal sign, to define a propositional function.
+* **Correct:** $P(x):\; x > 5$, which is read "$P(x)$ denotes the statement $x > 5$".
+* **Incorrect:** $P(x) = (x > 5)$. An equal sign says that two values, such as numbers, are equal, but $P(x)$ is a statement, not a number. Avoid this notation.
+
 **Predicate vs. propositional function:** In practice, propositional functions and predicates often look the same ($P(x)$, $Q(x,y)$), but **predicate** emphasizes the meaning (the property/relationship), while **propositional function** emphasizes the form (a function that turns into a proposition when variables are instantiated).
 
 ---
 
-### Conditional Statements
+## Conditional Statements
 
-#### Conditional Proposition
+### Conditional Proposition
 **DEF:** A **conditional proposition** is a compound proposition of the form "If $p$, then $q$", written $p \to q$. The "if" part, $p$, is the **antecedent** (or **hypothesis**), and the "then" part, $q$, is the **consequent**. It is false only when $p$ is true and $q$ is false; otherwise, it is true.
 
 Asserting $p \to q$ does not assert $p$ or $q$. It says only that if $p$ is true, then $q$ is also true.
@@ -161,7 +163,7 @@ The first two read the conditional forward ($p \to q$). The last two are closer 
 
 ---
 
-#### Converse
+### Converse
 
 **DEF:** The **converse** of a conditional proposition $p \to q$ is the statement $q \to p$.
 
@@ -175,7 +177,7 @@ The converse is **not** logically equivalent to the original statement in genera
 
 ---
 
-#### Inverse
+### Inverse
 
 **DEF:** The **inverse** of a conditional proposition $p \to q$ is the statement $\neg p \to \neg q$.
 
@@ -189,7 +191,7 @@ The inverse is **not** logically equivalent to the original statement in general
 
 ---
 
-#### Contrapositive
+### Contrapositive
 
 **DEF:** The **contrapositive** of a conditional proposition $p \to q$ is the statement $\neg q \to \neg p$.
 
@@ -215,7 +217,7 @@ For example, let $p$ be "you score 90 or above" and $q$ be "you get an A". These
 
 ---
 
-#### Comparing the Four Forms
+### Comparing the Four Forms
 
 | $p$ | $q$ | Conditional $p \to q$ | Contrapositive $\neg q \to \neg p$ | Converse $q \to p$ | Inverse $\neg p \to \neg q$ |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -230,7 +232,7 @@ For example, let $p$ be "you score 90 or above" and $q$ be "you get an A". These
 
 ---
 
-#### Biconditional Proposition
+### Biconditional Proposition
 **DEF:** A **biconditional proposition** is a compound proposition of the form "$p$ if and only if $q$", written $p \leftrightarrow q$. It is true when $p$ and $q$ have the same truth value, and false otherwise.
 
 "If and only if" is often abbreviated **iff**.
@@ -254,9 +256,9 @@ It combines a conditional and its [converse](#converse): $p \leftrightarrow q$ i
 
 ---
 
-### Arguments and Reasoning
+## Arguments and Reasoning
 
-#### Argument
+### Argument
 **DEF:** An **argument** is a group of propositions in which some (premises) are intended to support another (conclusion).
 
 It's the fundamental structure of reasoning. An argument is **valid** or **invalid**, not true or false. Only propositions are true or false. (See [Validity](#validity-valid).)
@@ -280,7 +282,7 @@ An argument is not the same as a conditional ("If $p$, then $q$"). See [Argument
 
 ---
 
-#### Premise
+### Premise
 **DEF:** A **premise** is a proposition assumed or asserted to be true in an argument in order to support its conclusion.
 
 Do not confuse it with the **antecedent** (or **hypothesis**), which is the "if" part of a conditional. Asserting "If p, then q" does not assert p.
@@ -328,7 +330,7 @@ The two are easy to confuse because "hypothesis" is used for both. To prove "If 
 
 ---
 
-#### Conclusion
+### Conclusion
 **DEF:** A **conclusion** is the proposition that is supported or proven by the premises in an argument.
 
 Do not confuse it with the **consequent**, which is the "then" part of a conditional. Asserting "If p, then q" does not assert q.
@@ -347,7 +349,7 @@ Do not confuse it with the **consequent**, which is the "then" part of a conditi
 
 ---
 
-#### Inference (Reasoning)
+### Inference (Reasoning)
 **DEF:** **Inference**, or **reasoning**, is the process of drawing a conclusion from premises.
 
 An inference is **valid** if the conclusion necessarily follows from the premises. (See [Validity](#validity-valid).)
@@ -375,7 +377,7 @@ Affirming the consequent mistakes a conditional for its [converse](#converse), $
 
 ---
 
-#### Validity (Valid)
+### Validity (Valid)
 **DEF:** An argument is **valid** if the conclusion necessarily follows from the premises.
 
 Validity is about form, not the actual truth of the statements. To test an argument, ask: is it impossible for all the premises to be true and the conclusion false? If so, the argument is valid. A single counterexample, in which the premises are true and the conclusion is false, proves that it is invalid.
@@ -410,7 +412,7 @@ A true conclusion does not make an argument valid. To see why example 4 is inval
 
 ---
 
-#### Argument vs. Conditional
+### Argument vs. Conditional
 A [conditional](#conditional-proposition) is one proposition that says "*if* $p$, then $q$". An argument is a group of propositions that says "$p$ is true, *therefore* $q$ is true".
 
 | | Conditional | Argument |
@@ -428,78 +430,3 @@ A conditional is often a premise in an argument. The argument in the table leave
    - Conclusion: Therefore, the ground is wet. ($q$)
 
 An argument is valid exactly when the conditional "if all the premises are true, then the conclusion is true" holds in every possible case. For the argument above, this conditional is $((p \to q) \land p) \to q$, which is always true.
-
----
-
-## Glossary of Proof-Related Terms
-
-### Axiom
-**DEF:** An **axiom** (or **postulate**) is a statement accepted without proof as a starting point for logical or mathematical reasoning.
-
-An axiom is accepted within a particular system and does not have to hold in every system. For example, the parallel postulate is an axiom of Euclidean geometry, but it does not hold in non-Euclidean geometries.
-
-**Examples:**
-- In geometry: "Through any two points, there exists exactly one line."
-- In arithmetic: "For any number $a$, $a + 0 = a$."
-- In set theory: "Two sets are equal if they contain the same elements."
-
----
-
-### Conjecture
-**DEF:** A **conjecture** is a statement that is believed to be true based on observations or evidence but has not yet been proven or disproven.
-
-**Examples:**
-- Goldbach’s Conjecture: Every even integer greater than 2 is the sum of two primes.
-- Collatz Conjecture
-- Twin Prime Conjecture
-
----
-
-### Proof
-**DEF:** A **proof** is a logical argument demonstrating the truth of a theorem or proposition, using deductive reasoning from accepted premises, axioms, and previously established results.
-
-**Examples:**
-- A direct proof using definitions and logical steps.
-- A proof by contradiction assuming the opposite and deriving a contradiction.
-- An inductive proof involving base cases and inductive steps.
-
----
-
-### Theorem
-**DEF:** A **theorem** is a mathematical or logical statement that has been proven to be true based on previously established statements such as axioms, definitions, and earlier theorems.
-
-**Examples:**
-- Pythagorean Theorem: If a right triangle has legs of lengths $a$ and $b$ and a hypotenuse of length $c$, then $a^2 + b^2 = c^2$.
-- Fundamental Theorem of Calculus
-- Gödel’s Incompleteness Theorems
-
----
-
-### Proposition (in proof context)
-**DEF:** A **proposition** in the context of proofs is a statement that is proved true using logic and previously proven statements.
-
-It is often considered less central or less important than a theorem. In some texts, a small result that is still worth proving may be called a proposition.
-
-**Examples:**
-- "The sum of two even integers is even."
-- "The product of two odd integers is odd."
-
----
-
-### Lemma
-**DEF:** A **lemma** is a proven statement used as a stepping stone to prove a larger result (typically a theorem).
-
-While it may be useful in its own right, its main role is as a helper theorem.
-
-**Examples:**
-- Euclid’s Lemma: If a prime divides a product, it divides at least one factor.
-- "If $n^2$ is even, then $n$ is even" (for an integer $n$). This lemma is used to prove the theorem that $\sqrt{2}$ is irrational.
-
----
-
-### Corollary
-**DEF:** A **corollary** is a statement that follows readily and with little or no additional proof from a previously proven theorem or proposition.
-
-**Examples:**
-- Corollary to the Pythagorean Theorem: In a right triangle, the hypotenuse is longer than either leg.
-- Corollary to "The product of an even integer and any integer is even": If $n$ is an even integer, then $n^2$ is even.
