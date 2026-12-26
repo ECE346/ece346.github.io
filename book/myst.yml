@@ -16,7 +16,6 @@ project:
     - file: schedule.md
     - file: AI_policy.md
     - file: SoftwareSetup.md
-    - file: Dijkstra.md
     - file: faq.md
     - file: glossary.md
 site:

@@ -15,8 +15,8 @@ By the end of this lab, you will be able to:
 - Work with adjacency matrices and graph traversal logic.
 
 
-> ⚠️ **Academic Integrity & AI Policy**  
-> Do not use AI tools (like Copilot or ChatGPT) to complete the core logic of this lab. You are expected to write your own code and demonstrate understanding.  
+> ⚠️ **Academic Integrity & AI Policy**
+> Do not use AI tools (like Copilot or ChatGPT) to complete the core logic of this lab. You are expected to write your own code and demonstrate understanding.
 > Uphold your honor and follow the [ECE 346 AI policy](https://usafa-ece.github.io/ece346/AI_policy.html).
 
 ---
@@ -149,6 +149,3 @@ Once your implementation is complete and all tests pass:
    ```bash
    git push origin main
    ```
-
-
-
