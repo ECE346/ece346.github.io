@@ -10,14 +10,22 @@ project:
       template: plain_latex_book
       output: exports/ece346.pdf
   toc:
+    # The first entry must be a file: it is the home page and is not shown in the sidebar.
     - file: intro.md
-    - title: '📋 Course Info'
-      url: /
-    - file: schedule.md
-    - file: AI_policy.md
-    - file: SoftwareSetup.md
-    - file: faq.md
-    - file: glossary.md
+    - title: Course Info
+      children:
+        - title: '🏠 Course Overview'
+          url: /
+        - file: schedule.md
+        - file: AI_policy.md
+    - title: Course Materials
+      children:
+        - file: logic.md
+        - file: proofs.md
+    - title: Supplementary
+      children:
+        - file: SoftwareSetup.md
+        - file: faq.md
 site:
   options:
     logo: ece346.png
