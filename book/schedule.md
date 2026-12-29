@@ -11,7 +11,7 @@ This schedule is subject to change as appropriate. L&G refers to Latti and Green
 | 2   | Propositional Logic           | Rosen 1.1-1.2.5 |                    |
 | 3   | Logical Equivalence           | 1.3.1-1.3.4     | HW1(Skills Review and L2) |
 | 4   | Predicates & Quantifiers      | 1.4-1.5         |                    |
-| 5   | Intro to Proofs               | 1.7             | HW2(L2-4)          |
+| 5   | Intro to Proofs               | 1.7             | HW2(L3-4)          |
 | 6   | Sets & Set Operations         | 2.1-2.2         |                    |
 | 7   | Functions                     | 2.3             | HW3(L5-6)          |
 | 8   | Sequences and Summations      | 2.4             |                    |
