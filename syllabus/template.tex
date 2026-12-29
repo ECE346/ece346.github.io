@@ -1,0 +1,428 @@
+% template.tex -- reproduces "USAFA Syllabus Template.docx" (the BLANK 5-page
+% template).  This is the fill-in starting point a course director edits: every
+% bracketed gray-italic run below is placeholder text carried over verbatim
+% from the Word template, so filling the syllabus in means replacing the
+% \FillIn{[...]} arguments and adding table rows.
+%
+% Transcribed from ../tmpl-digest.txt (text between « »); every position quoted
+% in the comments is measured from ../tmpl-spans-all.txt / ../template-word.pdf
+% (Word's own rendering of the template).
+% Build: latexmk template.tex   (.latexmkrc selects XeLaTeX and reruns as often
+%        as the page numbers and long-table page breaks need)
+%
+% =====================================================================
+% LETTERHEAD / STAMP  (evidence for the preamble calls)
+%
+%  * Letterhead line 3 is literally "DEPARTMENT OF [FILL-IN]"
+%    (../tmpl_pp/header2.xml; PDF p1 span at 246.1,64.2).  The "[FILL-IN]" run
+%    carries <w:highlight w:val="yellow"/>, so it goes in \SyllabusHighlight,
+%    and the whole line goes in \SyllabusSetup's letterhead= key (it is not the
+%    department name in capitals); Word paints x 328.63-365.90, y 64.28-76.78.
+%  * The version stamp IS present and identical to the sample's: it is the last
+%    paragraph of the body (tmpl-digest.txt line 741, PDF p5 span 349.1,531.9,
+%    9pt italic 999999, right aligned, after the closing rule).
+%
+% =====================================================================
+% STRUCTURAL DIFFERENCES FROM sample-syllabus.tex (same package, same order)
+%
+%  (A) Section 8's heading is ALL CAPS -- "8.  ADDITIONAL INFORMATION" -- while
+%      the sample uses "8.  Additional Information".  Section 9 is mixed case
+%      in both.  Sections 1-7 are ALL CAPS in both.
+%  (B) Section 4 has NO 4b subsection (the sample has "4b. Accreditation
+%      Outcomes"), and no OutcomeList / CultureList: the four course outcomes
+%      are ordinary paragraphs with a bold "1.  " run and a hanging indent --
+%      different geometry from the API lists, see the note at section 4.
+%  (C) Section 8 has NO bullets, no \InfoLead, no links: it is one 12pt
+%      paragraph plus a Note line.  \InfoBullet/\InfoBulletTight/\InfoLead/
+%      \SyllabusHref/\SyllabusEmail are therefore unused by this document, and
+%      the template contains no underlined and no hyperlinked run at all.
+%  (D) Section 9 is preceded by a REAL page break: the §9 heading paragraph
+%      BEGINS with <w:br w:type="page"/> (../tmpl_pp/document.xml), so the line
+%      holding the break stays on p4 -> \SyllabusPageBreak (the sample has no
+%      manual breaks at all).
+%  (E) A "Note:" line (10pt bold "Note: " + 10pt gray italic text, Word spacing
+%      before 3pt / after 6pt) closes nine of the nine sections' content
+%      blocks.  The sample has none.  -> \SyllabusNote
+%  (F) Column widths differ in three of the five tables -- passed as the
+%      environments' cols= key.
+%  (G) Between §2 and the "SECTIONS 3-9" line Word has THREE consecutive empty
+%      paragraphs that all carry the navy bottom border; Word merges adjacent
+%      identical borders and draws ONE rule at the bottom of the block.  Same
+%      merge in §8, where the body paragraph and the Note carry the border.
+%  (H) Label column widths: §1 = 112.25pt (the sample's is 107.75pt),
+%      §3a/§3b/§6c = 90pt, §7 = 80.75pt.
+%
+% =====================================================================
+% PACKAGE FEATURES THIS DOCUMENT EXERCISES THAT THE SAMPLE DOES NOT
+%
+%  (1) \SyllabusNote[<after>]{...}          the nine "Note:" lines.
+%  (2) \begin{MaterialsTable}[cols={21,261,99,87},numalign=l,bodysize=10,
+%      rowfill=alt]  -- Word 420/5220/1980/1740tw, the number column is LEFT
+%      aligned (no jc in the digest; PDF x=72.0, flush with the cell), the body
+%      is 10pt in ALL four columns, and the fills alternate F0F3F9 / FFFFFF.
+%  (3) \begin{AssessmentTable}[cols={288,90,90}]     (5760/1800/1800tw)
+%  (4) \begin{ScheduleTable}[cols={46.15,188.2,116.55,116.6}]
+%                                                    (923/3764/2331/2332tw)
+%  (5) \SyllabusRule collapses its 3pt space-before with the preceding
+%      paragraph's space-after the way Word does, max(after_prev, 3pt); every
+%      rule here follows a Note whose space-after is 6pt, so the gap is 6pt.
+%  (6) \SyllabusRule* -- the rule hangs 1bp under the preceding line instead of
+%      under an empty line.  Used once, for §8's closing rule, where the
+%      border belongs to the Note paragraph itself (measured p4 y=184.05).
+%  (7) \SyllabusHighlight{...} for the letterhead's yellow "[FILL-IN]"
+%      (<w:highlight w:val="yellow"/>; the painted box is p1 y 64.28-76.78).
+%  (8) \SyllabusEmptyCellHeight -- Word gives a table cell holding nothing but
+%      a paragraph mark a full 12pt Aptos line box (16.97bp), ~3.6bp taller than
+%      a 10pt text line; that is why the empty Materials/Assessment rows are
+%      23.0bp tall against 19.75bp for the filled ones.  The package default is
+%      already 16.97bp, so nothing is needed here.
+%  (9) \SyllabusTableTextFlush -- this docx is compatibilityMode 11, so its
+%      tables hang out to the left of the margin by one cell margin (see the
+%      preamble).  The sample is compatibilityMode 15 and needs the default.
+% (10) \SyllabusPageBreak -- the in-paragraph page break in front of §9.
+% (11) \SyllabusRule[15.98bp] -- the closing rule's paragraph mark is Times New
+%      Roman, not the Aptos document default, so its empty line is 0.99bp
+%      shorter than the other six rules' (digest line 738).
+% (12) \SyllabusSetup{letterhead=...} -- the letterhead line is not the
+%      department key in capitals here (it is "DEPARTMENT OF [FILL-IN]" with a
+%      highlighted placeholder), so it is given explicitly; and
+%      email-link=false, because §3a's address is a prompt, not an address.
+%
+% =====================================================================
+% CONVENTIONS
+%
+%  * \FillIn{...} (defined in the preamble below) for every gray-italic
+%    (I,color=555555) placeholder run.  Each use bumps a counter and the build
+%    reports how many are left, so a finished syllabus builds without that
+%    warning.  The §1 and §3a placeholders live in the \SyllabusSetup block and
+%    are typeset by \CourseIdentification / \CourseDirectorTable.
+%  * \textquotedbl for the STRAIGHT double quotes of the placeholders
+%    ("None", "N/A", "By appointment"): the package loads Times New Roman with
+%    Ligatures=TeX, which turns a bare " into a curly right quote.
+%  * {\fontsize{12}{15.98}\selectfont ...\par} for 12pt paragraphs and
+%    {\fontsize{10}{13.32}\selectfont ...\par} for 10pt ones (runs that carry
+%    no explicit size in the digest ARE 12pt -- the document default -- and the
+%    package's body size is 11pt).
+%  * \hspace*{...} for lead indents, \newline / \CellParTight for cell
+%    paragraph breaks that carry no gap.
+%  * Word's empty paragraphs are emitted as REAL empty
+%    paragraphs, {\fontsize{12}{16.97}\selectfont\mbox{}\par}, because their
+%    paragraph marks use the document default (Aptos 12pt), whose Word line box
+%    is 12 x 1.2207 x 1.1583 = 16.97bp -- the package's \SyllabusRuleLineHeight
+%    default.  Word's space-before/after are supplied by \SyllabusSpaceBefore
+%    and \SyllabusParAfterSkip so that they collapse the way Word's do.
+% =====================================================================
+
+\documentclass{article}
+\usepackage{usafasyllabus}
+
+% Placeholder styling, local to this file: every bracketed prompt below is
+% wrapped in \FillIn{...}, which sets it in gray italic the way the Word
+% template does.  Replace \FillIn{[...]} with your own upright black text as
+% you fill each field in; when the document is finished no \FillIn is left.
+% Each use bumps a counter, and the build prints a warning naming how many
+% placeholders are still in the document -- the syllabus is finished when that
+% warning stops appearing.
+\definecolor{FillInGray}{HTML}{555555}
+\newcounter{fillins}
+% tabularray typesets every table cell twice (once to measure it, once for
+% real), so the counter is bumped only outside the measuring pass -- otherwise
+% every placeholder inside a table would be counted twice.
+\ExplSyntaxOn
+\newcommand\IfCellMeasuring{\bool_if:NTF \lTblrMeasuringBool}
+\ExplSyntaxOff
+\newcommand{\FillIn}[1]{%
+  \IfCellMeasuring{}{\stepcounter{fillins}}{\itshape\color{FillInGray}#1}}
+\AtEndDocument{%
+  \ifnum\value{fillins}>0
+    \PackageWarningNoLine{template.tex}{%
+      \the\value{fillins} placeholder fields still contain [FILL-IN] text}%
+  \fi}
+
+% Course metadata, in one place.  Every value here is typeset by
+% \CourseIdentification (section 1) and \CourseDirectorTable (section 3a)
+% below, so each fact is written exactly once.
+\SyllabusSetup{
+  department   = {\FillIn{[Full Department Name, no abbreviations]}},
+  course       = {\FillIn{[e.g., Comp Sci 110 – As listed in the COI Handbook]}},
+  title        = {\FillIn{[Full Official Course Title- As listed in the COI Handbook]}},
+  hours        = {\FillIn{[e.g., 3.0]}},
+  term         = {\FillIn{[e.g., Fall 2026 ]}},
+  prereqs      = {\FillIn{[Course numbers and/or GPA minimums, or \textquotedbl None\textquotedbl ]}},
+  coreqs       = {\FillIn{[Course numbers or \textquotedbl None\textquotedbl ]}},
+  director     = {\FillIn{[Rank, First Last]}},
+  office       = {\FillIn{[Building and Room Number]}},
+  phone        = {\FillIn{[DSN or commercial number]}},
+  email        = {\FillIn{[@afacademy.af.edu]}},
+  office-hours = {\FillIn{[Days and times, or \textquotedbl By appointment\textquotedbl ]}},
+  % The letterhead is NOT the department key in capitals here: the Word
+  % template's line 3 is literally "DEPARTMENT OF [FILL-IN]" with the
+  % placeholder highlighted yellow, so it is given explicitly.  (Uppercasing
+  % the department key would also case-fold the bracketed prompt inside it.)
+  letterhead   = {DEPARTMENT OF \SyllabusHighlight{[FILL-IN]}},
+  % the address is a placeholder, not an address: do not make it a mailto: link
+  email-link   = false,
+}
+% This docx is saved in Word compatibilityMode 11 (../tmpl_pp/settings.xml),
+% where a table is placed so that the first cell's TEXT sits on the text
+% margin -- the grid hangs out to the left by the cell's own left margin.
+% (Sample Syllabus 1 is compatibilityMode 15, where the GRID is on the margin.)
+% Measured p1: the label table's left grid line is at x=66.03 and its label
+% text at x=72.03; the schedule grid on p5 is at x=66.53, text at x=72.0.
+\SyllabusTableTextFlush
+
+\begin{document}
+
+% ---------------------------------------------------------------- §1
+\SyllabusSection{COURSE IDENTIFICATION}
+
+% The seven rows come from the \SyllabusSetup keys in the preamble.
+% label column 2245tw = 112.25pt (value text starts at x=184.3 on p1)
+\CourseIdentification[112.25pt]
+
+\SyllabusNote{Complete all fields. Course number must match the official Curriculum Handbook designation.}
+
+% ---------------------------------------------------------------- §2
+\SyllabusSection{COURSE DESCRIPTION}
+
+% one 12pt gray-italic paragraph, Word sp(after=6pt)
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=6bp\relax
+\FillIn{[Provide the course description from the current COI Handbook. For 495 or 499 courses, provide 3-5 sentence description of what the course is about.]}\par}
+
+% ---------------------------------------------------------------- §3
+% Word order here is  RULE, then the PA-release line, then the §3 heading:
+% \NotForPARelease emits §2's closing rule itself and tells the §3 heading not
+% to add a second one, so the two lines below are all that is needed.
+%
+% The template puts THREE consecutive empty paragraphs -- each carrying the
+% navy bottom border -- between §2 and the PA line.  Word merges the identical
+% adjacent borders and draws ONE rule at the bottom of the block, and the block
+% renders as TWO blank Word lines (the paragraph that holds the section break
+% contributes no line of its own).  Measured p1: rule top y=440.15, which is
+% 3bp + 16.97bp lower than a lone \SyllabusRule would sit -- i.e. exactly one
+% extra blank line -- so one blank paragraph is emitted before the rule.
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=3bp\relax\mbox{}\par}
+\NotForPARelease
+\SyllabusSection{COURSE DIRECTOR / INSTRUCTOR INFORMATION}
+
+\SyllabusSubsection{Course Director}
+
+% Five rows from the \SyllabusSetup keys; 90pt is this command's default label
+% width, and email-link=false keeps the placeholder address from being linked.
+\CourseDirectorTable
+
+% Word: empty paragraph, sp(before=6pt, after=0)   [digest line 111]
+\SyllabusSpaceBefore{6bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=0bp\relax\mbox{}\par}
+
+\SyllabusSubsection{Instructors}
+
+% Word has ONE prompt row here covering name, office and contact details at
+% once, so it stays a plain \Row.  Filling it in, use one
+% \Instructor{name}{office}{e-mail} per section instructor instead -- see
+% sample-syllabus.tex.
+\begin{LabelTable}{90pt}
+\Row{Instructor:}{\FillIn{[Name / Rank / Contact information for each section instructor, or \textquotedbl N/A\textquotedbl ]}}
+\end{LabelTable}
+
+% Word: empty paragraph WITHOUT a border, sp(before=3pt, after=6pt)
+% [digest line 124]; the bordered one after it is §3's closing rule, which
+% \SyllabusSection emits automatically below.
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=6bp\relax\mbox{}\par}
+
+% ---------------------------------------------------------------- §4
+\SyllabusSection{STUDENT LEARNING OUTCOMES}
+
+\SyllabusSubsection{Course Learning Outcomes}
+
+% 12pt regular, Word sp(after=3pt)
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=3bp\relax
+Upon successful completion of this course, cadets will be able to:\par}
+
+% The four outcome placeholders are NOT an OutcomeList: Word has four ordinary
+% paragraphs, ind(left=720tw=36pt, hanging=360tw=18pt), sp(before=2pt,after=2pt),
+% each opening with a BOLD "1.  " run followed by a gray-italic run.  Measured
+% on p2: number at x=90.1 (=72+18), text at x=105.1, wrapped lines at x=108.1
+% (=72+36).  OutcomeList would put the number at 28.8pt and the text edge at
+% 46.8pt and would auto-number in regular weight, so the paragraphs are built
+% by hand with \hspace* (first line) + \hangindent (continuation lines).
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=2bp\relax
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{1.\ \ }\FillIn{[Outcome 1 -{}- use a measurable action verb: analyze, evaluate, design, demonstrate, apply, etc.]}\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{2.\ \ }\FillIn{[Outcome 2]}\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{3.\ \ }\FillIn{[Outcome 3]}\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{4.\ \ }\FillIn{[Outcome 4 -{}- add or remove outcomes as needed; minimum 3 required]}\par}
+
+\SyllabusNote{Learning outcomes should align with program-level and USAFA institutional outcomes. Use approved outcome language from the departmental curriculum map where applicable.}
+
+% ---------------------------------------------------------------- §5
+\SyllabusSection{REQUIRED MATERIALS}
+
+% Word columns 21 / 261 / 99 / 87pt, number column LEFT aligned, ALL cells
+% 10pt, fills alternating F0F3F9 / FFFFFF / F0F3F9 (digest lines 169-206).
+% Rows 2 and 3 have EMPTY Author / Edition cells, whose 12pt Aptos paragraph
+% marks make those rows 23.0bp tall against row 1's 19.75bp per text line
+% (measured fills p2: 19.25 / 32.77 / 22.75 / 23.00).
+\begin{MaterialsTable}[cols={21,261,99,87},numalign=l,bodysize=10,rowfill=alt]
+\MRow{1}{\FillIn{[Required textbook or resource title]}}{\FillIn{[Author]}}{\FillIn{[Edition, ISBN, or e-book policy]}}
+\MRow{2}{\FillIn{[Additional required resource, or \textquotedbl N/A\textquotedbl ]}}{}{}
+\MRow{3}{\FillIn{[Additional required resource, or \textquotedbl N/A\textquotedbl ]}}{}{}
+\end{MaterialsTable}
+
+\SyllabusNote{Additional readings, handouts, and course materials will be distributed via the course LMS (blackboard, Canvas, Teams, etc.) page. Add or remove rows as needed.}
+
+% ---------------------------------------------------------------- §6
+\SyllabusSection{GRADING}
+
+\SyllabusSubsection{Assignments/Course Assessments}
+
+% Fills follow the digest exactly (alt, white, alt, alt, white, alt), then the
+% TOTAL row.  Word columns are 288 / 90 / 90pt.
+% The empty Points/% cells keep Word's 12pt Aptos paragraph mark, so rows 2-6
+% render 3.75bp taller than row 1 (measured fills p2: 19.25 then 23.0 each).
+\begin{AssessmentTable}[cols={288,90,90}]
+\ARow[alt]{[e.g., Graded Reviews /Midterm Exam]}{[e.g., 300 pts]}{[e.g., 30\%]}
+\ARow[white]{[e.g., Homework / Problem Sets]}{}{}
+\ARow[alt]{[e.g., Laboratory Reports, Essay]}{}{}
+\ARow[alt]{[e.g., Group Projects]}{}{}
+\ARow[white]{[e.g., Final Exam / Term-End Project]}{}{}
+\ARow[alt]{[e.g., Participation / Other]}{}{}
+\ATotal{[e.g., 1000 pts]}{100\%}
+\end{AssessmentTable}
+
+% the gray-italic run of this Note opens with a space (digest line 300)
+\SyllabusNote{\ Add or remove rows as needed.}
+
+% Word: empty paragraph, sp(before=6pt, after=0)   [digest line 301]
+\SyllabusSpaceBefore{6bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=0bp\relax\mbox{}\par}
+
+\SyllabusSubsection{Grading Scale}
+
+% Identical to the sample, including the author quirk: the "92% - / 90%" cell
+% is BLACK italic (digest lines 344/346 carry no colour) and is two paragraphs
+% with no gap.  \Grade[dark]{A-} is the package's documented way to say that.
+\begin{GradingScaleTable}
+\GradeCell{100\%-93\%}
+\Grade[dark]{A-}{92\% -\newline 90\%}
+\GradeCell{89\% -87\%}
+\GradeCell{86\% - 83\%}
+\GradeCell{82\% - 80\%}
+\GradeCell{79\% - 77\%}
+\GradeCell{76\% - 73\%}
+\GradeCell{72\% - 70\%}
+\GradeCell{69\% - 60\%}
+\GradeCell{59\% - 0\%}
+\end{GradingScaleTable}
+
+\SyllabusNote{If course grading scale deviates from table above, adjust accordingly.}
+
+\SyllabusSubsection{Assignment Description}
+
+% Unlike the sample's §6c, the template's label cells ARE bold (every label run
+% in digest lines 381-416 carries B), so plain \Row is right -- no \mdseries.
+\begin{LabelTable}{90pt}
+\Row{Graded Reviews}{\FillIn{[How many? What chapters?]}}
+\Row{Homework/ Problem Sets}{\FillIn{[What platform can they find the homework/problem sets? Homework/problem set by chapter?]}}
+\Row{Laboratory Reports/Essays}{\FillIn{[What are the general expectations for lab reports or essays? If you have multiple laboratory reports/essays provide general descriptions for each in separate rows]}}
+\Row{Group Projects}{\FillIn{[If the course has a group project add details here. If not, delete this row]}}
+\Row{Final Exam/ End-of-Term Project}{\FillIn{[Give general overview of final exam or end-of-term project]}}
+\Row{Participation/ Other}{\FillIn{[Give general overview of participation in the course or provide a description of any other information related to grading]}}
+\end{LabelTable}
+
+\SyllabusNote{\ Add or remove rows as needed.}
+
+% ---------------------------------------------------------------- §7
+\SyllabusSection{COURSE POLICIES}
+
+\begin{LabelTable}{80.75pt}
+\Row{Attendance}{\FillIn{[Placeholder — attendance policy language to be confirmed against applicable USAFA/DF policy prior to finalization.]}}
+% two cell paragraphs with NO gap (both sp(after=0)); the first is 12pt italic
+% BLACK, the second opens with a 12pt regular space run (p3: the placeholder
+% starts at x=155.8, i.e. 3bp right of the other value cells) before the 11pt
+% gray-italic placeholder.
+\Row{Academic Integrity}{%
+{\fontsize{12}{15.98}\selectfont\itshape See the Cadet Wing Honor Code for details. \CellParTight}%
+% the 12pt space run only contributes its 3bp width: it is set on the CELL's
+% 11pt leading so that it does not deepen the line box (Word takes this line's
+% ascent/descent from the 11pt placeholder run -- measured baseline step 15.0,
+% i.e. descent(12pt)=4.79 + ascent(11pt)=10.27).
+{\fontsize{12}{14.65}\selectfont\ }\FillIn{[If the course has additional policies related to Academic Integrity]}}
+\Row{Late Work}{\FillIn{[Course policy on late submissions — e.g., grade penalty per day, no late work accepted without prior approval, etc.]}}
+\Row{EI }{\FillIn{[Course policy on EI — e.g., how to sign up, expectations, etc.]}}
+\Row{Use of AI Tools}{\FillIn{[Course policy on AI-assisted tools — specify permitted scope, refer to AI levels document]}}
+% 10pt bold label (digest line 469)
+\RowTenPt{Documentation Statement}{\FillIn{[Course policy on documentation statements if applicable or N/A]}}
+\end{LabelTable}
+
+\SyllabusNote{All bracketed fields must be completed by the Course Director prior to submission to Department Leadership.}
+
+% ---------------------------------------------------------------- §8
+% ALL CAPS in the template (the sample's §8 is mixed case).
+\SyllabusSection{ADDITIONAL INFORMATION}
+
+% Both paragraphs of §8 carry the navy bottom border in Word (the text was
+% typed into what had been the section's rule paragraph), hence their unusual
+% sp(before=3pt, after=3pt); Word merges the two identical borders and draws a
+% single rule under the Note.  Text is 12pt regular, transcribed verbatim
+% including the stray "(," .
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=3bp\relax
+Additional documents will be provided to cadets outlining pertinent information to the course (, Lab Safety Protocols, Learning Management System instructions, Instructor Prerogative details, etc.) \par}
+
+% this Note carries sp(before=3pt, after=3pt), not the usual 3/6
+\SyllabusNote[3bp]{List pertinent documents to the course in the paratheses.}
+
+% §8's closing rule is the Note paragraph's OWN bottom border, so it hangs
+% 1bp under that line: Word's last Note baseline is p4 y=179.05 and the rule
+% y0=184.05, i.e. baseline + descent(10pt)=3.985 + 1bp gap.
+\SyllabusRule*
+
+% Real page break: the §9 heading paragraph OPENS with
+% <w:br w:type="page"/> (../tmpl_pp/document.xml), so the line holding the
+% break stays on p4 and p5 opens with a continuation line -- one 12pt line
+% descent (4.79bp) below the text top, no space-before.  Measured p5: Word's
+% "9.  Course Schedule" baseline is 88.28 = 72 + 4.79 + 11.20.
+\SyllabusPageBreak
+
+% ---------------------------------------------------------------- §9
+% starred: §8's rule was emitted by hand above, before the page break.
+\SyllabusSection*{Course Schedule}
+
+% 18 empty rows under the header row; Word columns 46.15 / 188.2 / 116.55 /
+% 116.6pt, black hairlines.  These empty cells carry an explicit Times New
+% Roman paragraph mark (digest), so unlike the tables above they are exactly as
+% tall as a text line -- 12pt single spaced, 20.3bp per row (measured p5 grid:
+% 97.28 ... 483.15, 19 rows, mean pitch 20.31).
+\begin{ScheduleTable}[cols={46.15,188.2,116.55,116.6}]
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\Lesson{}{}{}{}
+\end{ScheduleTable}
+
+\SyllabusNote{Add rows as needed for the course. }
+
+% Closing rule (an empty bordered paragraph in Word), then the stamp.  Unlike
+% the other rules of this document, THIS paragraph's mark carries an explicit
+% Times New Roman override (digest line 738), so its empty line box is
+% 12 x 1.15 x 1.1583 = 15.98bp rather than the 12pt Aptos default's 16.97bp.
+\SyllabusRule[15.98bp]
+
+\VersionStamp{Syllabus Template v2.0\ \ |\ \ HQ USAFA/DFVR\ \ |\ \ 2026}
+
+\end{document}

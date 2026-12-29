@@ -1,0 +1,259 @@
+% sample-syllabus.tex -- a worked example of the usafasyllabus package: one
+% complete, filled-in USAFA syllabus (Spanish 131, Department of Languages and
+% Cultures).  Copy this file, keep the structure, replace the content.  For a
+% blank starting point with a prompt in every field, use template.tex instead;
+% README.md is the full command reference.
+%
+% Build:  latexmk sample-syllabus.tex   (.latexmkrc selects XeLaTeX and reruns
+%         as often as the page numbers and long-table breaks need).
+
+\documentclass{article}
+\usepackage{usafasyllabus}
+
+% Every fact about the course, once.  \CourseIdentification (§1) and
+% \CourseDirectorTable (§3a) typeset it; the letterhead's third line is the
+% department key in capitals.  Braced values may hold markup and commas.  Two
+% more keys: letterhead={...} when the letterhead is not just the department in
+% capitals (see template.tex), email-link=false to print the address unlinked.
+\SyllabusSetup{
+  department   = {Department of Languages and Cultures},
+  course       = {Spanish 131},
+  title        = {Basic Spanish},
+  hours        = {3.0},
+  term         = {Fall 2026},
+  prereqs      = {None},
+  coreqs       = {None},
+  director     = {Dr. Peter Swanson},
+  office       = {Fairchild, 4L31},
+  phone        = {719-333-2749},
+  email        = {Peter.swanson@afacademy.af.edu},
+  office-hours = {Monday 12:30-1:30, Thursday 12:30-1:30, or by appointment},
+}
+
+\begin{document}
+
+% Sections number themselves: the first \SyllabusSection is "1.", the next
+% "2.", and each one draws the navy rule that closes the section before it.
+% ---------------------------------------------------------------- 1
+\SyllabusSection{COURSE IDENTIFICATION}
+
+% All seven rows come from \SyllabusSetup; the optional argument is the shaded
+% label column's width in Word points (default 107.75pt).  Need a row it does
+% not emit?  Write the LabelTable out by hand instead -- see §6c below.
+\CourseIdentification
+
+% ---------------------------------------------------------------- 2
+\SyllabusSection{COURSE DESCRIPTION}
+
+% Ordinary text between the section commands is just typed as a paragraph.
+Basic foreign language and culture study. Introduction to the language, culture, and societies of the Spanish-speaking world. Students will explore language and also compare and contrast societal themes as they relate to cultures speaking that foreign language. Students are placed in the course on the basis of no prior language background or low placement examination scores. Final exams are both semesters. Must be taken sequentially. Semester credit hours: Foreign Language 131 - 3 credits for fall; Foreign Language 132 - 3 credits spring.
+
+% ---------------------------------------------------------------- 3
+% Sections 3-9 carry the PA-release warning, which sits BELOW the rule closing
+% section 2.  \NotForPARelease draws that rule itself and tells the heading
+% below not to draw a second one.  (\SyllabusRule + \NotForPARelease +
+% \SyllabusSection*, the older explicit form, gives the same page.)
+\NotForPARelease
+\SyllabusSection{COURSE DIRECTOR / INSTRUCTOR INFORMATION}
+
+% \SyllabusSubsection numbers itself within the section: 3a, 3b, 3c, ...
+\SyllabusSubsection{Course Director}
+
+% All five rows come from \SyllabusSetup (optional label width, default 90pt).
+\CourseDirectorTable
+
+\SyllabusSubsection{Instructors}
+
+% One \Instructor{name}{office}{e-mail} per person: the address becomes a
+% mailto link, the parts are joined with commas, and an empty e-mail (or
+% office) leaves no stray comma.  \Row{Instructor:}{...} takes a hand-written
+% value cell.
+\begin{LabelTable}{67.25pt}
+\Instructor{Maj. Ivan Aceves Juárez}{Fairchild 4L29A}{Ivan.aceves-juarez@afacademy.af.edu}
+\Instructor{Dr. Robert Carriedo}{Fairchild 4L12}{Robert.carriedo@afacademy.af.edu}
+\Instructor{Dr. Ismenia DeSouza}{Fairchild 4L25}{Ismenia.desouza@afacademy.af.edu}
+\Instructor{Maj. Alberto Guzmán Fernández}{Fairchild 4L29B}{}
+\Instructor{Dr. Julie Herron}{Fairchild 4K25}{julie.herron@afacademy.af.edu}
+\Instructor{TSgt Ivan Hernandez}{Fairchild 4L29E}{ivan.hernandez7@afacademy.af.edu}
+\Instructor{TSgt. Vanuce James}{Fairchild 4J26G}{james.vanuce@afacademy.af.edu}
+\Instructor{Lt Col Michael Josephson}{Fairchild}{Michael.josephson@afacademy.af.edu}
+\end{LabelTable}
+
+% ---------------------------------------------------------------- 4
+\SyllabusSection{STUDENT LEARNING OUTCOMES}
+
+\SyllabusSubsection{Course Learning Outcomes}
+
+Per the NCSSFL-ACTFL Can-Do Statements Proficiency Benchmarks (2017) grounded in the Three Modes of Communication, cadets will be able to:
+
+% OutcomeList numbers its \item entries and sits tight against the paragraph
+% that introduces it.
+\textbf{Interpersonal Mode: }Cadets will be able to:
+
+\begin{OutcomeList}
+\item interview their classmates about various topics such as family members, college/daily life, home/furnishings, community, favorite music, movies, sports/hobbies, time/dates, and food.
+\item share their opinions about their family members, college/daily life, home/furnishings, community, favorite music, movies, sports/hobbies, time/dates, food, culture/politics and other basic topics; and
+\item react orally to authentic readings and recorded conversations.
+\end{OutcomeList}
+
+\textbf{Interpretive Mode: }Cadets will be able to:
+
+\begin{OutcomeList}
+\item Demonstrate a basic understanding of written and auditory grammatical, lexical, social and cultural material dealing with topics such as family members, college/daily life, home/furnishings, community, favorite music, movies, sports/hobbies, food, time/dates, and culture/politics among others.
+\end{OutcomeList}
+
+\textbf{Presentational Mode: }Cadets will be able to present information regarding topics listed above.
+
+% CultureList is the same list one indent step further in, with bold numbers.
+\textbf{II. Cultures (products, practices, and the perspectives that underpin them) }Cadets will be able to:
+
+\begin{CultureList}
+\item identify products and practices to help them understand perspectives in their own and other cultures;
+\item interact at a survival level in some familiar everyday contexts;
+\item make comparisons between products and practices to help them understand diverse perspectives; and interact at a functional level in some familiar contexts.
+\end{CultureList}
+
+See Spanish Language Roadmap for more details.
+
+% A subsection heading may carry its whole content, as here.
+\SyllabusSubsection{Accreditation Outcomes: Not applicable.}
+
+% ---------------------------------------------------------------- 5
+\SyllabusSection{REQUIRED MATERIALS}
+
+% One \MRow*{title}{author(s)}{edition / notes} per item; the star numbers the
+% rows by itself (\MRow{7}{...} numbers by hand).  Header and shading are
+% automatic; \newline breaks a line inside a cell.
+\begin{MaterialsTable}
+\MRow*{\textbf{\itshape\uline{¡Anda! Curso elemental}}\textbf{.}}{Cowell, G.S., \& Heining-Boynton, A.H.}{Lingro Learning, 2024. \newline Student Text (with LingroHub access code).}
+\end{MaterialsTable}
+
+% ---------------------------------------------------------------- 6
+\SyllabusSection{GRADING}
+
+\SyllabusSubsection{Assignments/Course Assessments}
+
+% One \ARow{component}{points}{percent} per graded item, then \ATotal for the
+% shaded total row.  Shading alternates by itself.
+\begin{AssessmentTable}
+\ARow{Chapter Quizzes (6 @ 100pts.)}{600 pts}{23\%}
+\ARow{Midterm GR}{200 pts.}{8\%}
+\ARow{Integrated Performance Assessments}{150 pts.}{6\%}
+\ARow{Written Assessments (2 @ 100pts)}{200 pts}{8\%}
+\ARow{Digital Storytelling Projects (2 @ 100 pts)}{200 pts}{8\%}
+\ARow{Instructor-Cadet Conversation}{200 pts}{8\%}
+\ARow{LingroHub Homework Assignments}{200 pts}{8\%}
+\ARow{Final Exam}{700 pts}{27\%}
+\ARow{Instructor Prerogative Points}{100 pts}{4\%}
+\ATotal{2600 pts.}{100\%}
+\end{AssessmentTable}
+
+\SyllabusSubsection{Grading Scale}
+
+% The standard ten-column scale, header letters and shading included.  Other
+% cut-offs: a GradingScaleTable with one \GradeCell{range} per column.
+\StandardGradingScale
+
+\SyllabusSubsection{Assignment Description}
+
+% One \Row{label}{value} per component listed in 6a, describing what it is.
+\begin{LabelTable}{107.75pt}
+\Row{Chapter Quizzes}{There is an in-class quiz for each chapter.}
+\Row{Midterm GR}{The midterm covers chapters A-3.}
+\Row{Integrated Performance Assessments}{These assessments integrate your reading, writing and speaking skills.}
+\Row{Written Assignments}{There are two in-class writing assignments responding to given prompts.}
+\Row{Digital Story Projects}{There are two digital story telling projects. Cadets will create and present their digital stories.}
+\Row{Instructor-Cadet Interview}{Instructors will have one-on-one interviews with each cadet.}
+\Row{Homework}{Homework can be found on LingroHub. There is homework for every chapter.}
+\Row{Final Exam}{The final exam is comprehensive of the semester.}
+\Row{Instructor Prerogative Points}{Points will be given for participation, preparedness for class, and general attitude about learning.}
+\end{LabelTable}
+
+% ---------------------------------------------------------------- 7
+\SyllabusSection{COURSE POLICIES}
+
+% One \Row per policy.  A value cell may hold several paragraphs -- separate
+% them with a blank line.  \RowTenPt is the same row with a 10pt label.
+\begin{LabelTable}{80.75pt}
+\Row{Attendance}{1. Be in class on time or notify your instructor \textbf{(via e-mail with copy to Sq Commander/AMT) }of your whereabouts/reason for absence (medical, TDY, etc.). Provide SCA\# if appropriate but \uline{be sure to indicate \textbf{where} you will be}. Instructors cannot excuse cadets from class and must be accountable for all absences.
+
+2. If you are approved for Sq Commander bedrest, notify instructor immediately and copy your Sq Commander/AMT on email or Teams message.}
+\Row{Academic Integrity}{See the Cadet Wing Honor Code for details.
+
+Expect and require the highest standards of military courtesy, professionalism, and academic rigor.}
+\Row{Late Work}{ONLY in the case of an excused absence is late work accepted; it is preferred prior to the absence. Submit work to instructors immediately upon return. Understand that this is the cadet’s responsibility; instructors will not ask for it. \uline{Online homework cannot be accepted late}. Assignments carrying a grade will incur a late penalty of 10\% reduction of the grade per day late. Failure to complete assignments past 10 days = 0 pts.}
+\Row{EI}{Seek EI well \textbf{\uline{before}} graded events are scheduled or deficient grades are earned.}
+\Row{Use of AI Tools}{Level 0 - Artificial intelligence may be only used to create images for in-class presentations.}
+\RowTenPt{Documentation Statement}{N/A}
+% A table row can never split across a page: one too tall for what is left
+% moves whole to the next page.  \RowCont{...} continues it in a second row.
+\RowTenPt{Writing}{In class writing exercises:
+
+Cadets will have two of these activities during the semester. For each one, cadets need to bring your computer to class, along with a good Spanish-English dictionary. Use of artificial intelligence (e.g., ChatGPT), online dictionaries or any other online translation resource is PROHIBITED on this and all other assignments.
+
+On the day of the writing activity, cadets will be given a topic and will be expected to produce a written work of a specified length. Their writing should make use of the grammar and vocabulary appropriate to the level of this course.}
+\RowCont{PRIOR TO THE WRITING EXERCISE LESSON: CADETS MUST MAKE SURE THEIR COMPUTER IS “DIACRITIC-READY”— THAT IS, that cadets are able to insert all diacritical marks in essays (accents, question marks, etc.). See further instructions at the end of this page. Cadets must also TURN OFF SPELL/GRAMMAR CHECKING IN SPANISH on their computers.}
+\RowTenPt{Speaking}{Cadets will film/record, in pairs, on Blackboard or Teams. Instructors will pair cadets and give out the topic ahead of time. Cadets will record videos for Integrated Performance Assessments, Digital Storytelling Projects. Cadets may use a Spanish/English dictionary but cannot use online translation technology.}
+\end{LabelTable}
+
+% ---------------------------------------------------------------- 8
+\SyllabusSection{Additional Information}
+
+% \InfoLead{...} opens a topic (underlined italic); \InfoBullet is a bulleted
+% paragraph, \InfoBulletFirst the same with no space above it, and
+% \InfoBulletTight one with no space either side, for a tight list.
+\InfoLead{TECHNOLOGY}: In the current environment, USAFA is reliant on communication technology to continue our mission of teaching and learning. Throughout the semester, you will need to have the following resources available at all times:
+
+\InfoBulletFirst{A USAFA-issued or personal computer or device capable of accessing internet-based resources (including Blackboard and e-mail) and any required software (such as MS Teams). You will not be able to rely exclusively on a cell phone.}
+
+\InfoBullet{A working camera and microphone that allow you to participate in videoconference class sessions.}
+
+\InfoBullet{A reliable internet connection capable of supporting videoconference meetings.}
+
+\InfoBullet{Access and use of the Respondus LockDown Browser.}
+
+If you encounter problems with any of these:
+
+\InfoBullet{Contact the 10 CS IT Service Desk at (719) 333-4357 (option 1)}
+
+\InfoBullet{Ask your squadron leadership (cadet chain of command and Sq Commander) for immediate assistance.}
+
+\InfoBullet{If your issue involves Office 365 and/or Mission Net, call (719) 333-MNET or submit a ticket.}
+
+\InfoLead{Blackboard:} Blackboard is the official Learning Management System of USAFA. Your instructor will provide details about how Blackboard will be utilized in this course. If you have a problem accessing the resources on Blackboard, you can get support:
+
+\InfoBulletTight{Blackboard Help Website}
+
+\InfoBulletTight{Call (719) 333-3708}
+
+\InfoBulletTight{Email: \SyllabusEmail{blackboard.help@afacademy.af.edu}}
+
+\InfoBulletTight{Submit a ticket}
+
+\InfoLead{SPANISH CHARACTERS}
+
+Recommendation: Install the U.S. International keyboard on your computer with a toggle (Left Alt + Shift) to switch back and forth easily. Pick any variation of Spanish you wish for the language. Instructions for installation of this keyboard are easily found on the Internet using Google.
+
+Using Microsoft Word (Spanish): Press Ctrl and the apostrophe. Release both and press the vowel of your choice. For ñ: press Ctrl, Shift and the tilde (upper left). Release all and press n (or Shift + n for Ñ)
+
+% ---------------------------------------------------------------- 9
+\SyllabusSection{Course Schedule}
+
+% One \Lesson*{topic}{pre-flight}{graded event} per lesson, numbered
+% automatically -- insert or delete a line and the rest renumber themselves.
+% \Lesson{7}{...}{...}{...} numbers by hand, \Lesson{}{}{}{} is a blank row.
+% An empty argument leaves a cell blank; a long table breaks across pages.
+\begin{ScheduleTable}
+\Lesson*{Building community (Syllabus, Blackboard, LingroHub, Teams, DFLC Roadmap)}{*Create Self-Introduction Slide\newline *Buy from the bookstore—Textbook and LingroHub code.}{}
+\Lesson*{Building community via Introduction Slides}{}{}
+\Lesson*{Building community via Intro slides, Review BB interface}{págs. 1-10 of textbook}{}
+\Lesson*{Ex: A1-A10: Importancia de español. Saludos, despedidas y presentaciones, cómo se saluda la gente (p. 7), expresiones útiles (p. 8), LingroHub Registration}{págs. 11-22}{}
+\Lesson*{Ex: A1-A10: Importancia de español. Saludos, despedidas y presentaciones, cómo se saluda la gente (p. 7), expresiones útiles (p. 8), LingroHub Registration}{págs. 23-26}{}
+\Lesson*{Ex: A25-31: Repaso: la hora, números 0-30, los días, meses, y estaciones. Gustar, Conversaciones}{págs. 27-29}{}
+\Lesson*{Repaso Capítulo A}{Repárense: Prueba, Capítulo A: págs. 1-29}{LingroHub due by 2200MST}
+\Lesson*{Prueba}{}{Prueba: Capítulo A}
+\end{ScheduleTable}
+
+% The navy rule closing the last section is emitted automatically at the end of
+% the document.  \VersionStamp{...} prints a gray right-aligned line after it.
+\end{document}

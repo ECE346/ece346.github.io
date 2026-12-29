@@ -1,0 +1,1431 @@
+%%
+%% usafasyllabus.sty -- USAFA syllabus template (XeLaTeX)
+%%
+%% Pixel-faithful LaTeX reproduction of the USAFA Word syllabus template.
+%% Implements the public API of SPEC.md (section references in the comments).
+%%
+%% Usage:   \documentclass{article}\usepackage{usafasyllabus}
+%% Build:   xelatex -interaction=nonstopmode <file>.tex   (run twice)
+%%
+%% ---------------------------------------------------------------------------
+%% WORD LAYOUT MODEL (reverse engineered from sample-word.pdf; see SPEC 7)
+%%   * A Word line box = ascent'' + descent'' where
+%%         ascent''  = (hhea ascent + lineGap) * size = 0.9335 em  (TNR)
+%%         descent'' = \baselineskip - ascent''
+%%     "Multiple 1.1583" spacing => \baselineskip = 1.3325 em
+%%     "Single"          spacing => \baselineskip = 1.15   em
+%%     The extra leading of a multiple-spaced line sits BELOW the baseline,
+%%     hence the first line of a page sits at  texttop + 0.9335 em.
+%%   * Word collapses paragraph spacing:  gap = max(after_prev, before_next).
+%%     That is exactly LaTeX's \addvspace, which every block command uses.
+%%     Ordinary paragraphs get their "after" space from the para/after hook
+%%     (\SyllabusParAfterSkip, default 8pt = the document's Word default).
+%%   * Every paragraph is bracketed by a strut of height 0.9335 em and depth
+%%     \baselineskip-0.9335em, so \prevdepth is always Word's descent and
+%%     boxes (tables, rules) abut text exactly the way Word stacks them.
+%%   * Tables: Word column widths are TOTAL widths (grid line to grid line),
+%%     tabularray's wd= is the content width => wd = total - 2*colsep.
+%% ---------------------------------------------------------------------------
+%%
+\NeedsTeXFormat{LaTeX2e}[2021/06/01]
+\ProvidesPackage{usafasyllabus}
+  [2026/08/03 v1.0 USAFA syllabus template (Word-faithful)]
+
+\RequirePackage{iftex}
+\RequireXeTeX
+
+% ---------------------------------------------------------------------------
+% Package options
+% ---------------------------------------------------------------------------
+\newif\ifsyl@letterhead  \syl@letterheadtrue
+\DeclareOption{noletterhead}{\syl@letterheadfalse}
+\DeclareOption{letterhead}{\syl@letterheadtrue}
+\DeclareOption*{}
+\ProcessOptions\relax
+
+\RequirePackage{fontspec}
+\RequirePackage{xcolor}
+\RequirePackage{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{tabularray}
+\RequirePackage{enumitem}
+\RequirePackage{eso-pic}
+\RequirePackage[normalem]{ulem}
+\RequirePackage{etoolbox}
+% keyval drives both \SyllabusSetup and the tables' option arguments.  Its
+% comma splitting skips over braced groups and its values are stored without
+% being expanded, so a value may hold arbitrary markup and inner commas.
+\RequirePackage{keyval}
+
+% ===========================================================================
+% SPEC 3 -- Colours
+% ===========================================================================
+\definecolor{USAFANavy}     {HTML}{002169}
+\definecolor{USAFALabelFill}{HTML}{E8EDF5}
+\definecolor{USAFAAltFill}  {HTML}{F0F3F9}
+\definecolor{USAFABorder}   {HTML}{AAAAAA}
+\definecolor{USAFAGray}     {HTML}{555555}  % gray body text (notes, table bodies)
+\definecolor{USAFALink}     {HTML}{467886}
+\definecolor{USAFAStamp}    {HTML}{999999}
+\definecolor{USAFAHighlight}{HTML}{FFFF00}  % Word <w:highlight w:val="yellow"/>
+
+% hyperref after the colours so the link colours resolve
+\RequirePackage[unicode,bookmarks=false,colorlinks=true,
+                linkcolor=USAFALink,urlcolor=USAFALink,citecolor=USAFALink,
+                filecolor=USAFALink,pdfborder={0 0 0}]{hyperref}
+
+% ===========================================================================
+% SPEC 2 -- Fonts
+% ===========================================================================
+\def\syl@fontdir{./fonts/}
+
+% \IfFontExistsTF falls back to a TFM lookup for names XeTeX cannot resolve,
+% which fires mktextfm and aborts in nonstopmode -- suppress that while we probe
+\edef\syl@restorefnfe{\suppressfontnotfounderror=\the\suppressfontnotfounderror\relax}
+\suppressfontnotfounderror=1
+
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}[Ligatures=TeX]}
+  {\PackageWarning{usafasyllabus}{Times New Roman not found; trying TeX Gyre Termes}%
+   \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}[Ligatures=TeX]}{}}
+
+% Bundled fonts: the ./fonts/ copies are checked first -- probing an absent
+% system font by name makes kpathsea shell out to mktextfm, which is slow and
+% noisy.  The bundled files are the same faces, so the result is identical.
+\IfFileExists{\syl@fontdir Franklin Gothic Book.ttf}
+  {\newfontfamily\SyllabusLetterheadFont{Franklin Gothic Book}
+     [Path=\syl@fontdir,Extension=.ttf,UprightFont=*,AutoFakeBold=1.5]}
+  {\IfFontExistsTF{Franklin Gothic Book}
+     {\newfontfamily\SyllabusLetterheadFont{Franklin Gothic Book}[AutoFakeBold=1.5]}
+     {\PackageWarning{usafasyllabus}{Franklin Gothic Book not found; using TeX Gyre Heros}%
+      \IfFontExistsTF{TeX Gyre Heros}
+        {\newfontfamily\SyllabusLetterheadFont{TeX Gyre Heros}[AutoFakeBold=1.5]}
+        {\let\SyllabusLetterheadFont\sffamily}}}
+
+\IfFileExists{\syl@fontdir Aptos.ttf}
+  {\newfontfamily\SyllabusPageNumFont{Aptos}
+     [Path=\syl@fontdir,Extension=.ttf,UprightFont=*,ItalicFont=*-Italic]}
+  {\IfFontExistsTF{Aptos}
+     {\newfontfamily\SyllabusPageNumFont{Aptos}}
+     {\PackageWarning{usafasyllabus}{Aptos not found; using main font for page numbers}%
+      \let\SyllabusPageNumFont\rmfamily}}
+
+\syl@restorefnfe
+
+% ===========================================================================
+% SPEC 7 -- Type size / leading engine
+%
+% UNITS: Word (and the PDF it produces) measures in big points, 1bp = 1/72in,
+% whereas TeX's "pt" is 1/72.27in -- 0.37% smaller.  Every measured constant in
+% this package is therefore expressed in *bp*, and \fontsize is patched so a
+% unitless size argument is read as bp as well.  \fontsize{12}{15.98} then
+% means exactly what it means in Word.  (Explicit units are still honoured.)
+%
+%   \SyllabusSize{11}        11pt Word on "multiple 1.1583" -> 14.65pt leading
+%   \SyllabusSizeSingle{10}  10pt Word on "single"          -> 11.50pt leading
+%   \SyllabusSingleSpacing   single-space the current size
+% ===========================================================================
+\def\SyllabusLeadFactor{1.3325}   % Word multiple 1.1583 x TNR line 1.1497 em
+\def\SyllabusSingleFactor{1.15}   % Word single line spacing (TNR)
+\def\SyllabusAscentFactor{0.9335} % (hhea ascent + lineGap)/em for TNR
+
+\newdimen\syl@dimA
+\newdimen\syl@dimB
+% grab the *inner* definition if \fontsize is already robust, else the macro
+\ifcsname fontsize\space\endcsname
+  \expandafter\let\expandafter\syl@orig@fontsize\csname fontsize\space\endcsname
+\else
+  \let\syl@orig@fontsize\fontsize
+\fi
+\DeclareRobustCommand*\fontsize[2]{%
+  \@defaultunits\syl@dimA#1bp\relax\@nnil
+  \@defaultunits\syl@dimB#2bp\relax\@nnil
+  \edef\syl@fsa{\the\syl@dimA}\edef\syl@fsb{\the\syl@dimB}%
+  \syl@orig@fontsize\syl@fsa\syl@fsb}
+
+\DeclareRobustCommand*\SyllabusSize[1]{%
+  \edef\syl@tmpbls{\the\dimexpr\SyllabusLeadFactor\dimexpr#1bp\relax\relax}%
+  \fontsize{#1}{\syl@tmpbls}\selectfont}
+\DeclareRobustCommand*\SyllabusSizeSingle[1]{%
+  \edef\syl@tmpbls{\the\dimexpr\SyllabusSingleFactor\dimexpr#1bp\relax\relax}%
+  \fontsize{#1}{\syl@tmpbls}\selectfont}
+% single-space the *current* size (used by tight bullets / list items)
+\DeclareRobustCommand*\SyllabusSingleSpacing{%
+  \edef\syl@tmpsz{\f@size pt}%
+  \edef\syl@tmpbls{\the\dimexpr\SyllabusSingleFactor\dimexpr\f@size pt\relax\relax}%
+  \fontsize{\syl@tmpsz}{\syl@tmpbls}\selectfont}
+
+\renewcommand\normalsize{\SyllabusSize{11}%
+  \abovedisplayskip 8\p@ \belowdisplayskip 8\p@
+  \abovedisplayshortskip \z@ \belowdisplayshortskip 8\p@}
+\renewcommand\small       {\SyllabusSize{10}}
+\renewcommand\footnotesize{\SyllabusSize{9}}
+\renewcommand\scriptsize  {\SyllabusSize{8}}
+\renewcommand\tiny        {\SyllabusSize{7}}
+\renewcommand\large       {\SyllabusSize{12}}
+\renewcommand\Large       {\SyllabusSize{14}}
+\renewcommand\LARGE       {\SyllabusSize{16}}
+\renewcommand\huge        {\SyllabusSize{20}}
+\renewcommand\Huge        {\SyllabusSize{24}}
+\newcommand*\SyllabusTwelve{\SyllabusSize{12}}
+\newcommand*\SyllabusEleven{\SyllabusSize{11}}
+
+% Word line-box strut.  \SyllabusStrut is what the paragraph hooks call; it is
+% switched off in the outer scope of a table (tabularray opens a throw-away
+% paragraph there, which would otherwise contribute an empty Word line) and
+% switched back on inside every cell by the cell wrappers.
+\newcommand*\syl@realstrut{%
+  \vrule\@width\z@
+        \@height\dimexpr\SyllabusAscentFactor em\relax
+        \@depth\dimexpr\baselineskip-\SyllabusAscentFactor em\relax}
+\let\SyllabusStrut\syl@realstrut
+\newcommand*\SyllabusWordDescent{%
+  \dimexpr\baselineskip-\SyllabusAscentFactor em\relax}
+
+% ===========================================================================
+% SPEC 7 -- Paragraph shape: flush left, unhyphenated, natural word spacing.
+% Word breaks greedily and never stretches interword space, so \rightskip is
+% infinitely stretchable (all finite stretch is then ignored by TeX).
+% ===========================================================================
+% Word never stretches or shrinks the interword space: it is always the font's
+% natural 0.25em.  TeX would happily shrink spaces by up to 1/12em to squeeze
+% one more word onto a line, which is what made line breaks drift from Word's.
+% The glue is frozen for the main (Times) family only, so the sans letterhead
+% keeps its own metrics.
+\newcommand*\syl@rigidspace{%
+  \ifx\f@family\rmdefault
+    \fontdimen3\font\z@ \fontdimen4\font\z@ \fontdimen7\font\z@
+  \fi}
+\AddToHook{selectfont}{\syl@rigidspace}
+
+\newcommand*\SyllabusRaggedRight{%
+  \leftskip\z@skip
+  \@rightskip\@flushglue \rightskip\@rightskip
+  \parfillskip\@flushglue
+  \parindent\z@}
+
+\newskip\SyllabusParAfterSkip   \SyllabusParAfterSkip=8bp
+
+% Word stacks paragraphs by ascent/descent only: no interline glue is added
+% at a paragraph boundary (the struts above provide the exact line boxes).
+\AddToHook{para/before}{\nointerlineskip}
+% Inside a paragraph the line pitch must stay rigid even when a line is deeper
+% than the strut (ulem underlines, for instance): Word never opens the lines
+% up.  Outside paragraphs the limit stays finite so that stacked boxes (long
+% table rows) cannot overlap.
+\newlength\SyllabusLineSkipLimit \setlength\SyllabusLineSkipLimit{-6bp}
+\AddToHook{para/begin}{\lineskiplimit-\maxdimen\SyllabusStrut}
+\AddToHook{para/end}{\SyllabusStrut}
+\AddToHook{para/after}{\lineskiplimit\SyllabusLineSkipLimit
+  \addvspace{\SyllabusParAfterSkip}}
+
+% block helpers
+\newcommand*\syl@boxpre{\par\nointerlineskip}
+\newcommand*\syl@boxpost{\prevdepth\SyllabusWordDescent}
+
+% ===========================================================================
+% SPEC 4 -- Page geometry (US Letter, 1in margins, text 468 x 648pt).
+% Margin furniture (letterhead, seal, motto, page number) is placed absolutely
+% with eso-pic, so the head/foot areas are zero.
+% ===========================================================================
+\geometry{paperwidth=8.5in,paperheight=11in,
+          left=1in,right=1in,top=1in,bottom=1in,
+          headheight=0pt,headsep=0pt,footskip=0pt,nomarginpar}
+\pagestyle{empty}
+
+% ===========================================================================
+% TUNING KNOBS (measured from sample-word.pdf -- adjust here, not in the code)
+% ===========================================================================
+\newlength\SyllabusFirstPageDrop  \setlength\SyllabusFirstPageDrop{46.6bp}
+% seal bbox (36.35,34.56)-(110.95,108.70) from the paper's upper-left corner
+\newlength\SyllabusSealX      \setlength\SyllabusSealX{36.35bp}
+\newlength\SyllabusSealY      \setlength\SyllabusSealY{34.56bp}
+\newlength\SyllabusSealWidth  \setlength\SyllabusSealWidth{74.6bp}
+\newlength\SyllabusSealHeight \setlength\SyllabusSealHeight{74.14bp}
+% letterhead baselines from the paper top
+\newlength\SyllabusHeadBaseI   \setlength\SyllabusHeadBaseI{48.73bp}
+\newlength\SyllabusHeadBaseII  \setlength\SyllabusHeadBaseII{61.78bp}
+\newlength\SyllabusHeadBaseIII \setlength\SyllabusHeadBaseIII{74.28bp}
+\newlength\SyllabusHeadBaseIV  \setlength\SyllabusHeadBaseIV{86.78bp}
+\newlength\SyllabusHeadCenter  \setlength\SyllabusHeadCenter{306bp}
+% first-page footer motto
+\newlength\SyllabusMottoBase   \setlength\SyllabusMottoBase{744.72bp}
+\newlength\SyllabusMottoCenter \setlength\SyllabusMottoCenter{306.5bp}
+% page numbers (pages 2+)
+\newlength\SyllabusPageNumBase  \setlength\SyllabusPageNumBase{47.27bp}
+\newlength\SyllabusPageNumRight \setlength\SyllabusPageNumRight{540bp}
+% navy rule (SPEC 8)
+% height of the empty line box the rule paragraph occupies.  It is set in the
+% DOCUMENT DEFAULT font (12pt Aptos in both reference documents:
+% 12 x 1.2207 x 1.1583 = 16.97bp).  A rule paragraph whose paragraph mark
+% carries an explicit Times New Roman override is 12 x 1.15 x 1.1583 = 15.98bp
+% instead -- pass that per call as \SyllabusRule[15.98bp], or set this length.
+\newlength\SyllabusRuleLineHeight \setlength\SyllabusRuleLineHeight{16.97bp}
+\newlength\SyllabusRuleGap        \setlength\SyllabusRuleGap{1bp}
+\newlength\SyllabusRuleThickness  \setlength\SyllabusRuleThickness{0.75bp}
+\newlength\SyllabusRuleOverhang   \setlength\SyllabusRuleOverhang{1.47bp}
+\newlength\SyllabusRuleBefore     \setlength\SyllabusRuleBefore{3bp}
+\newlength\SyllabusRuleAfter      \setlength\SyllabusRuleAfter{3bp}
+% headings
+\newlength\SyllabusSectionBefore    \setlength\SyllabusSectionBefore{8bp}
+\newlength\SyllabusSectionAfter     \setlength\SyllabusSectionAfter{4bp}
+\newlength\SyllabusSubsectionBefore \setlength\SyllabusSubsectionBefore{5bp}
+\newlength\SyllabusSubsectionAfter  \setlength\SyllabusSubsectionAfter{3bp}
+% "Note:" paragraphs (\SyllabusNote)
+\newlength\SyllabusNoteBefore \setlength\SyllabusNoteBefore{3bp}
+\newlength\SyllabusNoteAfter  \setlength\SyllabusNoteAfter{6bp}
+% bullets / stamp
+\newlength\SyllabusBulletIndent \setlength\SyllabusBulletIndent{36bp}
+\newlength\SyllabusBulletBefore \setlength\SyllabusBulletBefore{8bp}
+\newlength\SyllabusBulletAfter  \setlength\SyllabusBulletAfter{4bp}
+\newlength\SyllabusStampBefore  \setlength\SyllabusStampBefore{8bp}
+% tables
+\newlength\SyllabusTableWidth   \setlength\SyllabusTableWidth{468bp}
+\newlength\SyllabusBorderWidth  \setlength\SyllabusBorderWidth{0.5bp}
+% \par gap inside cells, per table family (Word paragraph before/after)
+\newlength\SyllabusLabelCellParSkip    \setlength\SyllabusLabelCellParSkip{5bp}
+\newlength\SyllabusMaterialCellParSkip \setlength\SyllabusMaterialCellParSkip{0bp}
+\newlength\SyllabusScheduleParSkip     \setlength\SyllabusScheduleParSkip{3bp}
+
+% Top of the text block.  Word puts the TOP of the first line box on the text
+% top, so the first baseline sits 0.9335em below it whatever the size of that
+% line -- which is what \topskip=0pt gives, because every line carries the Word
+% strut (a fixed \topskip would only be right for one font size: at 11.2bp,
+% a 12pt first line lands correctly but a 9pt one 2.8bp too low).
+\setlength\topskip{\z@}
+% Word keeps a WHOLE line box (ascent + descent) inside the text area, whereas
+% TeX by default lets the last line's depth hang below \pagegoal as long as it
+% is under \maxdepth.  Zeroing \maxdepth makes the two page-breaking rules the
+% same -- without it a line whose descender crosses the bottom margin still
+% "fits" and the page carries one line more than Word's.
+\setlength\maxdepth{\z@}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\clubpenalty=0 \widowpenalty=0 \displaywidowpenalty=0
+\hfuzz=3bp                  % hairline width + Word-style cell overflow
+\frenchspacing              % Word never widens the space after a period
+% Word stacks line boxes strictly by ascent/descent, so a slightly negative
+% interline glue must be honoured instead of falling back to \lineskip.  The
+% limit stays finite so that stacked boxes (long table rows) cannot overlap.
+\lineskiplimit=-6bp \lineskip=0pt
+\hyphenpenalty=10000 \exhyphenpenalty=0
+\tolerance=9999 \emergencystretch=0pt \hbadness=10000
+
+% ===========================================================================
+% SPEC 8 -- Preamble setup commands
+% ===========================================================================
+% Letterhead line 3.  It can also be derived from \SyllabusSetup's `department'
+% key (see the metadata section below); an explicit \SyllabusDepartment always
+% wins, which is what the flag records.
+\def\syl@department{DEPARTMENT OF LANGUAGES AND CULTURES}
+\newif\ifsyl@deptexplicit \syl@deptexplicitfalse
+\newcommand*\SyllabusDepartment[1]{%
+  \gdef\syl@department{#1}\global\syl@deptexplicittrue}
+
+\def\syl@seal{dow-seal.png}
+\newcommand*\SyllabusSeal[1]{\gdef\syl@seal{#1}}
+% A missing seal must not fail silently -- the letterhead would simply come out
+% without it and nothing would say why.  Warn once (the letterhead is drawn on
+% page 1 only, so the branch is reached at most once in any case).
+\newcommand*\syl@sealwarning{%
+  \PackageWarning{usafasyllabus}{%
+    Seal image `\syl@seal' not found.\MessageBreak
+    The letterhead will be typeset WITHOUT the seal.\MessageBreak
+    Put dow-seal.png beside your .tex file, or point\MessageBreak
+    \string\SyllabusSeal{<path>} at the image}%
+  \global\let\syl@sealwarning\relax}
+
+\def\syl@headlineI{DEPARTMENT OF THE AIR FORCE}
+\def\syl@headlineII{ACADEMIC WING}
+\def\syl@headlineIV{UNITED STATES AIR FORCE ACADEMY}
+\def\syl@motto{Warfighters -- Leaders -- Critical Thinkers}
+\newcommand*\SyllabusMotto[1]{\gdef\syl@motto{#1}}
+\newcommand*\SyllabusHeadLines[3]{%
+  \gdef\syl@headlineI{#1}\gdef\syl@headlineII{#2}\gdef\syl@headlineIV{#3}}
+
+% ===========================================================================
+% SPEC 5 -- Absolute page furniture
+% ===========================================================================
+% text centred at x with its baseline at y, both from the paper's upper left
+\newcommand*\syl@putc[3]{\put(#1,-#2){\hbox to \z@{\hss#3\hss}}}
+
+\newcommand*\syl@letterhead{%
+  \AtPageUpperLeft{%
+    \put(\strip@pt\SyllabusSealX,%
+         -\strip@pt\dimexpr\SyllabusSealY+\SyllabusSealHeight\relax){%
+      \IfFileExists{\syl@seal}
+        {\includegraphics[width=\SyllabusSealWidth,height=\SyllabusSealHeight]{\syl@seal}}
+        {\syl@sealwarning}}%
+    \color{USAFANavy}%
+    \syl@putc{\strip@pt\SyllabusHeadCenter}{\strip@pt\SyllabusHeadBaseI}
+      {\SyllabusLetterheadFont\bfseries\fontsize{14}{14}\selectfont\syl@headlineI}%
+    \syl@putc{\strip@pt\SyllabusHeadCenter}{\strip@pt\SyllabusHeadBaseII}
+      {\SyllabusLetterheadFont\bfseries\fontsize{11}{11}\selectfont\syl@headlineII}%
+    \syl@putc{\strip@pt\SyllabusHeadCenter}{\strip@pt\SyllabusHeadBaseIII}
+      {\SyllabusLetterheadFont\bfseries\fontsize{11}{11}\selectfont
+       \def\SyllabusHighlightRise{0.9165}% FGB hhea ascent 1877/2048
+       \def\SyllabusHighlightFall{0.2173}% FGB line 1.1338em - ascent
+       \syl@department}%
+    \syl@putc{\strip@pt\SyllabusHeadCenter}{\strip@pt\SyllabusHeadBaseIV}
+      {\SyllabusLetterheadFont\bfseries\fontsize{11}{11}\selectfont\syl@headlineIV}%
+    \syl@putc{\strip@pt\SyllabusMottoCenter}{\strip@pt\SyllabusMottoBase}
+      {\normalfont\bfseries\itshape\fontsize{9}{9}\selectfont\syl@motto}%
+  }}
+
+\newcommand*\syl@pagenumber{%
+  \ifnum\value{page}>\@ne
+    \AtPageUpperLeft{%
+      \put(\strip@pt\SyllabusPageNumRight,-\strip@pt\SyllabusPageNumBase){%
+        \hbox to \z@{\hss
+          \normalfont\color{black}\SyllabusPageNumFont
+          \fontsize{12}{12}\selectfont\thepage}}}%
+  \fi}
+
+\AddToShipoutPictureFG{\syl@pagenumber}
+
+\AtBeginDocument{%
+  \ifsyl@letterhead
+    \AddToShipoutPictureBG*{\syl@letterhead}%
+  \fi
+  \SyllabusRaggedRight
+  \normalsize
+  \ifsyl@letterhead
+    \vbox to \SyllabusFirstPageDrop{}\nointerlineskip
+  \fi}
+
+% ===========================================================================
+% SPEC 8 -- Inline text commands
+% ===========================================================================
+% \SyllabusHighlight{text} -- Word's yellow text highlight.  Word paints the
+% run's whole line box, i.e. from the FONT's hhea ascent above the baseline to
+% (line - ascent) below it, so the two factors are font dependent; the defaults
+% are Times New Roman's (asc 0.9335em, line 1.15em) and \syl@letterhead swaps in
+% Franklin Gothic Book's (asc 1877/2048, line (1877+445)/2048) for the
+% letterhead, which is the only highlighted run in the reference documents.
+\def\SyllabusHighlightRise{0.9335}
+\def\SyllabusHighlightFall{0.2165}
+\newsavebox\syl@hlbox
+\DeclareRobustCommand\SyllabusHighlight[1]{%
+  \begingroup
+    \sbox\syl@hlbox{#1}%
+    \rlap{\textcolor{USAFAHighlight}{%
+      \vrule\@width\wd\syl@hlbox
+            \@height\dimexpr\SyllabusHighlightRise em\relax
+            \@depth\dimexpr\SyllabusHighlightFall em\relax}}%
+    \usebox\syl@hlbox
+  \endgroup}
+\DeclareRobustCommand\SyllabusHref[2]{\href{#1}{\uline{#2}}}
+\DeclareRobustCommand\SyllabusEmail[1]{\SyllabusHref{mailto:#1}{#1}}
+\DeclareRobustCommand\InfoLead[1]{{\itshape\uline{#1}}}
+\newcommand*\SyllabusTwoSpaces{\hspace{0.5em}} % TNR space = 0.25em
+% Word "space before" for the paragraph that follows (collapses with whatever
+% the previous block already contributed, exactly like Word's max() rule).
+\newcommand\SyllabusSpaceBefore[1]{\par\syl@spacebefore{#1}}
+
+% Word applies NO space-before to the continuation of a paragraph that was
+% split by an in-paragraph page break, so \SyllabusPageBreak arms this flag and
+% the next block command drops its space-before instead of collapsing it.
+\newif\ifsyl@nobefore \syl@nobeforefalse
+\newcommand*\syl@spacebefore[1]{%
+  \ifsyl@nobefore \global\syl@nobeforefalse \nointerlineskip
+  \else \addvspace{#1}\fi}
+
+% ===========================================================================
+% SPEC 8 -- \SyllabusRule (navy separator)
+%   \SyllabusRule[<h>]  an empty Word line box of height <h> (default
+%                   \SyllabusRuleLineHeight) carrying a bottom border 1pt below
+%   \SyllabusRule*  the border of the PRECEDING paragraph: the rule hangs 1pt
+%                   under that paragraph's last line, with no empty line and no
+%                   space in between (Word merges adjacent identical paragraph
+%                   borders into a single rule drawn under the last of them).
+%
+% Word's vertical gap between two blocks is max(after_prev, before_next), which
+% is exactly \addvspace -- so the rule's 3pt space-before COLLAPSES with the
+% preceding paragraph's space-after instead of replacing it.
+%
+% SECTION-CONTENT-OPEN STATE (\ifsyl@pendingrule)
+%   Set by every \SyllabusSection / \SyllabusSection*: the section's content
+%   block is open and still owes a closing rule.  CLEARED by every rule, however
+%   it was emitted -- \SyllabusRule, \SyllabusRule*, the automatic one a
+%   following \SyllabusSection emits, and the one \NotForPARelease emits.
+%   \syl@flushrule is "close the block if it is still open"; it is called by
+%   \SyllabusSection, \NotForPARelease, \VersionStamp and \AtEndDocument, so an
+%   author never has to place the last rule of a document by hand.
+% ===========================================================================
+\newif\ifsyl@pendingrule \syl@pendingrulefalse
+\newskip\syl@rulesaved
+
+\newcommand*\syl@rule@box[1]{%
+  \nointerlineskip
+  \vbox{%
+    \hrule\@height\z@
+    \vskip#1\relax
+    \vskip\SyllabusRuleGap
+    \moveleft\SyllabusRuleOverhang
+      \vbox{\color{USAFANavy}%
+            \hrule\@height\SyllabusRuleThickness
+                  \@width\dimexpr\SyllabusTableWidth+2\SyllabusRuleOverhang\relax}%
+  }%
+  % no \nobreak here: Word allows a page break between the rule and whatever
+  % follows it, so a closing rule may legitimately sit at the foot of a page
+  \syl@boxpost}
+
+\newcommand*\syl@rule@loose[1]{%
+  \par
+  \syl@spacebefore{\SyllabusRuleBefore}%
+  \syl@rule@box{#1}%
+  \addvspace{\SyllabusRuleAfter}%
+  \global\syl@pendingrulefalse}
+\newcommand\syl@rule@do[1][\SyllabusRuleLineHeight]{\syl@rule@loose{#1}}
+
+\newcommand*\syl@rule@tight{%
+  \par
+  % the border belongs to the paragraph just ended: take its space-after out of
+  % the vertical list, draw the rule against the line box, then put the space
+  % back (collapsed with the rule's own after-space, Word style)
+  \syl@rulesaved\lastskip \removelastskip
+  \syl@rule@box{\z@}%
+  \addvspace{\syl@rulesaved}%
+  \addvspace{\SyllabusRuleAfter}%
+  \global\syl@pendingrulefalse}
+
+\newcommand\SyllabusRule{\@ifstar\syl@rule@tight\syl@rule@do}
+
+\newcommand*\syl@flushrule{%
+  \ifsyl@pendingrule\syl@rule@loose{\SyllabusRuleLineHeight}\fi}
+
+% A document that ends with an open section block gets its closing rule here,
+% so the last \SyllabusRule of a syllabus never has to be written by hand.  If
+% the author did place it (or \VersionStamp already flushed it), the flag is
+% down and this is a no-op -- the rule is never emitted twice.
+\AtEndDocument{\syl@flushrule}
+
+% ===========================================================================
+% SPEC 8 -- Headings
+%   \SyllabusSection{TITLE}   emits the previous section's closing rule first
+%   \SyllabusSection*{TITLE}  same, but never emits a rule (still numbers)
+% ===========================================================================
+\newcounter{syllabussection}
+\newcounter{syllabussubsection}[syllabussection]
+\renewcommand\thesyllabussection{\arabic{syllabussection}}
+\renewcommand\thesyllabussubsection{\thesyllabussection\alph{syllabussubsection}}
+
+\newcommand\SyllabusSection{\@ifstar\syl@section@star\syl@section}
+\newcommand\syl@section[1]{\par\syl@flushrule\syl@section@body{#1}}
+\newcommand\syl@section@star[1]{\par\global\syl@pendingrulefalse
+  \syl@section@body{#1}}
+\newcommand\syl@section@body[1]{%
+  \syl@spacebefore{\SyllabusSectionBefore}%
+  \stepcounter{syllabussection}%
+  \begingroup
+    \SyllabusParAfterSkip=\SyllabusSectionAfter
+    \SyllabusSize{12}\bfseries
+    \noindent\thesyllabussection.\SyllabusTwoSpaces#1\par
+  \endgroup
+  \global\syl@pendingruletrue}
+
+\newcommand\SyllabusSubsection[1]{%
+  \par
+  \syl@spacebefore{\SyllabusSubsectionBefore}%
+  \stepcounter{syllabussubsection}%
+  \begingroup
+    \SyllabusParAfterSkip=\SyllabusSubsectionAfter
+    \SyllabusSize{12}%
+    \noindent{\bfseries\thesyllabussubsection.}\SyllabusTwoSpaces#1\par
+  \endgroup}
+
+% \NotForPARelease[<text>] -- the PA-release line that sits BELOW the rule
+% closing the previous section.  It emits that rule itself (\syl@flushrule) and
+% leaves the state closed, so the section heading that follows can be the plain
+% unstarred \SyllabusSection and will not add a second rule:
+%     \NotForPARelease
+%     \SyllabusSection{COURSE DIRECTOR / INSTRUCTOR INFORMATION}
+% The older three-line form (\SyllabusRule + \NotForPARelease +
+% \SyllabusSection*) still produces exactly the same output: the manual rule
+% closes the block, so \syl@flushrule here finds nothing to do.
+\newcommand\NotForPARelease[1][SECTIONS 3-9 Not for PA Release]{%
+  \par
+  \syl@flushrule
+  \syl@spacebefore{\SyllabusSectionBefore}%
+  \begingroup
+    \SyllabusParAfterSkip=\SyllabusSectionAfter
+    \SyllabusSize{12}\bfseries
+    \noindent#1\par
+  \endgroup
+  \global\syl@pendingrulefalse}
+
+% ===========================================================================
+% \SyllabusPageBreak[<size>] -- Word's <w:br w:type="page"/> INSIDE a paragraph
+%   (as opposed to a paragraph-level page break).  The line that holds the
+%   break stays on the old page, so the new page opens with a continuation
+%   line: no space-before is applied, and the text starts one line DESCENT
+%   below the text top rather than flush with it (measured on the template's
+%   page 5: the "9.  Course Schedule" baseline is at 88.28 = 72 + 4.79 + 11.20).
+%   <size> is the point size of the paragraph carrying the break (default 12).
+% ===========================================================================
+\newcommand\SyllabusPageBreak[1][12]{%
+  \par\newpage
+  \hbox{}\nobreak
+  \vskip\dimexpr\dimexpr\SyllabusLeadFactor\dimexpr#1bp\relax\relax
+               -\dimexpr\SyllabusAscentFactor\dimexpr#1bp\relax\relax\relax
+  \nointerlineskip
+  \global\syl@nobeforetrue}
+
+% ===========================================================================
+% \SyllabusNote[<space after>]{<text>}
+%   the template's "Note:" lines: a 10pt line (Word 10pt on multiple 1.1583 =
+%   13.325pt) opening with a bold "Note: " and continuing in gray italic;
+%   space-before 3pt, space-after 6pt (both collapse Word-style).
+%   The optional argument overrides the space-after -- section 8's note carries
+%   3pt because it shares the section's border block.
+% ===========================================================================
+\def\SyllabusNoteLabel{Note:}
+\newcommand\SyllabusNote[2][\SyllabusNoteAfter]{%
+  \par
+  \syl@spacebefore{\SyllabusNoteBefore}%
+  \begingroup
+    \SyllabusParAfterSkip=#1\relax
+    \SyllabusSize{10}%
+    \noindent\textbf{\SyllabusNoteLabel\space}{\itshape\color{USAFAGray}#2}\par
+  \endgroup}
+
+% ===========================================================================
+% SPEC 8 -- \VersionStamp
+% The stamp closes the document, so it flushes a still-open section block
+% first: called after a rule (the template's usage) the flag is already down
+% and the stamp prints exactly where it is written; called straight after the
+% last section's content, the closing rule is emitted before it.
+% ===========================================================================
+\newcommand\VersionStamp[1]{%
+  \par
+  \syl@flushrule
+  \syl@spacebefore{\SyllabusStampBefore}%
+  \begingroup
+    \SyllabusParAfterSkip=\z@
+    \SyllabusSize{9}\itshape\color{USAFAStamp}%
+    \raggedleft\noindent#1\par
+  \endgroup}
+
+% ===========================================================================
+% SPEC 8 -- Bullets (section 8 style); both inherit the ambient size
+% ===========================================================================
+\newcommand\InfoBullet[1]{%
+  \par
+  \syl@spacebefore{\SyllabusBulletBefore}%
+  \begingroup
+    \SyllabusParAfterSkip=\SyllabusBulletAfter
+    \leftskip=\SyllabusBulletIndent
+    \noindent\textbullet\ #1\par
+  \endgroup}
+
+% Word's first bullet after a lead paragraph carries space-before 0 (the
+% paragraph's own space-after then governs the gap); later bullets use 8pt.
+\newcommand\InfoBulletFirst[1]{%
+  \begingroup
+    \setlength\SyllabusBulletBefore{\z@}%
+    \InfoBullet{#1}%
+  \endgroup}
+
+\newcommand\InfoBulletTight[1]{%
+  \par
+  \begingroup
+    \SyllabusParAfterSkip=\z@
+    \SyllabusSingleSpacing
+    \leftskip=\SyllabusBulletIndent
+    \noindent\textbullet\ #1\par
+  \endgroup}
+
+% ===========================================================================
+% SPEC 8 -- Lists
+%   OutcomeList : number at 28.8pt, text edge 46.8pt, single spaced, no gaps
+%   CultureList : number at 36pt,   text edge 54pt, bold labels, 8pt after
+% ===========================================================================
+\newlength\SyllabusOutcomeTextIndent \setlength\SyllabusOutcomeTextIndent{46.8bp}
+\newlength\SyllabusOutcomeLabelIndent\setlength\SyllabusOutcomeLabelIndent{28.8bp}
+\newlength\SyllabusCultureTextIndent \setlength\SyllabusCultureTextIndent{54bp}
+\newlength\SyllabusCultureLabelIndent\setlength\SyllabusCultureLabelIndent{36bp}
+\newlength\SyllabusCultureAfter      \setlength\SyllabusCultureAfter{8bp}
+
+\newcommand*\syl@outcomebefore{%
+  \SyllabusSingleSpacing\SyllabusParAfterSkip\z@skip}
+\newlist{syl@OutcomeList}{enumerate}{1}
+\newenvironment{OutcomeList}
+  % cancel the pending paragraph after-space, and shield the compensation
+  % from the list's own \addvspace with a zero-height rule
+  {\par\removelastskip\hrule\@height\z@\relax\begin{syl@OutcomeList}}
+  {\end{syl@OutcomeList}}
+\setlist[syl@OutcomeList]{
+  label=\arabic*.,
+  align=left,
+  nosep, topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=0pt,
+  leftmargin=\SyllabusOutcomeTextIndent,
+  labelwidth=\dimexpr\SyllabusOutcomeTextIndent-\SyllabusOutcomeLabelIndent\relax,
+  labelsep=0pt, itemindent=0pt,
+  % Word's outcome lists have space-before 0 AND follow paragraphs whose
+  % space-after is 0, so any pending paragraph after-space is dropped
+  before={\syl@outcomebefore}}
+
+\newlist{CultureList}{enumerate}{1}
+\setlist[CultureList]{
+  label=\textbf{\arabic*.},
+  align=left,
+  nosep, topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=0pt,
+  leftmargin=\SyllabusCultureTextIndent,
+  labelwidth=\dimexpr\SyllabusCultureTextIndent-\SyllabusCultureLabelIndent\relax,
+  labelsep=0pt, itemindent=0pt,
+  before={\SyllabusParAfterSkip\z@skip},
+  after={\vspace{\SyllabusCultureAfter}}}
+
+% ===========================================================================
+% SPEC 8 -- Tables
+% Rows are collected into token registers and handed to tabularray as a
+% literal body (tabularray does not expand macros while scanning for & / \\).
+% All per-cell formatting is applied by wrapping the cell content here, so no
+% tabularray "cmd" keys are stacked and no macro survives into the body.
+% ===========================================================================
+\newtoks\syl@rows
+\newtoks\syl@head
+\newsavebox\syl@tblrbox
+\newcommand*\syl@rowsclear{\global\syl@rows{}\global\syl@head{}}
+\long\def\syl@addrow#1{\global\syl@rows\expandafter{\the\syl@rows#1}}
+\long\def\syl@sethead#1{\global\syl@head{#1}}
+% prepend the header row to the body rows
+\newcommand*\syl@mergehead{%
+  \global\syl@rows\expandafter\expandafter\expandafter{%
+    \expandafter\the\expandafter\syl@head\the\syl@rows}}
+
+% Kill longtblr's caption / "Continued on next page" / "(Continued)" blocks.
+% head/foot are meta templates covering first/middle/last head and foot; if they
+% are left in place each one typesets an empty paragraph before the table.
+\SetTblrTemplate{head}{empty}
+\SetTblrTemplate{foot}{empty}
+\SetTblrTemplate{contfoot}{empty}
+\SetTblrTemplate{conthead}{empty}
+\SetTblrTemplate{caption}{empty}
+\SetTblrTemplate{capcont}{empty}
+% Word tables start at the left margin, never centred
+\SetTblrOuter[longtblr]{presep=0pt,postsep=0pt,headsep=0pt,footsep=0pt,halign=l}
+
+% KEEPING A HEADER ROW WITH ITS FIRST BODY ROW
+% Every table that emits a header row (Materials, Assessment, GradingScale,
+% Schedule) carries `hborder{2}={pagebreak=no}' in its longtblr spec: the hline
+% BETWEEN row 1 and row 2 is declared unbreakable, so longtblr measures the two
+% rows as one unit and they always travel to the next page together.  This is
+% tabularray's own no-break key -- the mechanism behind \\* -- not a penalty
+% bolted onto the output routine, and it is a no-op unless a page break would
+% have fallen exactly there.
+%
+% longtblr's rowhead=1 was NOT used: it makes the header REPEAT at the top of
+% every continuation page.  Word only repeats a header row that carries
+% <w:tblHeader/>, and that flag occurs exactly once in each reference document
+% (on the course schedule's header row -- see ../sample_pp/document.xml and
+% ../tmpl_pp/document.xml); neither verified PDF actually splits a table with a
+% navy header, so a repeat would be output Word never produces here.
+
+% cell paragraph helpers -----------------------------------------------------
+%   \par          : Word paragraph break carrying the cell family's gap
+%   \CellPar[<d>] : explicit gap (defaults to the cell family's gap)
+%   \CellParTight : paragraph break with no gap   (\newline works too)
+\newcommand\CellPar[1][\SyllabusParAfterSkip]{\par\addvspace{#1}}
+\newcommand\CellParTight{\begingroup\SyllabusParAfterSkip\z@skip\par\endgroup}
+% Word keeps a cell's own paragraph spacing at the cell edges in a few places
+% (e.g. the "Late Work" policy cell keeps its 8pt space-after).  Use these at
+% the START of a cell's content:
+%   \CellSpaceBefore{<dim>}  extra space above the cell's first line
+%   \CellSpaceAfter{<dim>}   space kept below the cell's last paragraph
+\newskip\syl@celltrail
+\newcommand\CellSpaceAfter[1]{\syl@celltrail#1\relax}
+\newcommand\CellSpaceBefore[1]{%
+  \vrule\@width\z@\@height\dimexpr\syl@cellasc+#1\relax\@depth\z@}
+
+% Generic cell wrappers.  tabularray starts every cell in HORIZONTAL mode, so
+% the para/begin hook cannot fire for a cell's first paragraph: the leading
+% Word strut is inserted by hand here (optionally with an extra top pad, which
+% is Word's paragraph space-before inside schedule cells).  The trailing
+% paragraph never contributes after-space (rowsep = Word's cell margin does).
+%   #1 = \par gap inside the cell   #2 = font/colour setup   #3 = content
+% tabularray aligns the cells of a row on their first baseline, whereas Word
+% aligns the tops of their first line boxes.  Giving every cell of a table the
+% same strut ascent (\syl@cellasc, set per table to its body size) makes the
+% two models agree on row heights; only cells whose font differs from the body
+% size sit on a baseline up to ~2bp away from Word's.
+\newdimen\syl@cellpad
+\newdimen\syl@cellasc
+\newcommand*\syl@cellstrut{%
+  \vrule\@width\z@ \@height\syl@cellasc
+        \@depth\dimexpr\baselineskip-\syl@cellasc\relax}
+\newcommand*\syl@padstrut{%
+  \vrule\@width\z@
+        \@height\dimexpr\syl@cellasc+\syl@cellpad\relax
+        \@depth\dimexpr\baselineskip-\syl@cellasc\relax}
+% A cell that holds nothing but a paragraph mark still occupies a full line box,
+% and that line box is set in the DOCUMENT DEFAULT font, not the cell's -- both
+% reference documents default to 12pt Aptos, whose Word line box is
+% 12 x 1.2207 (hhea) x 1.1583 (multiple) = 16.97bp, i.e. ~3.6bp taller than a
+% 10pt text line.  That is what makes Word's empty Materials/Assessment rows
+% taller than their filled neighbours.  Set the length to 0pt to switch the
+% behaviour off (ScheduleTable does: its empty cells carry an explicit Times
+% New Roman paragraph mark, so they are exactly as tall as a text line).
+\newlength\SyllabusEmptyCellHeight \setlength\SyllabusEmptyCellHeight{16.97bp}
+\newcommand*\syl@emptystrut{%
+  \vrule\@width\z@
+        \@height\dimexpr\syl@cellasc+\syl@cellpad\relax
+        \@depth\dimexpr\SyllabusEmptyCellHeight-\syl@cellasc\relax}
+\newcommand*\syl@blankstrut{%
+  \ifdim\SyllabusEmptyCellHeight>\baselineskip \syl@emptystrut
+  \else \syl@padstrut \fi}
+% Word's manual line break inside a cell.  LaTeX's \newline appends an \hfil
+% before breaking, which in a CENTRED cell competes with \leftskip's fil and
+% pushes the line a third of the free space to the left (measured: 2.7bp on the
+% grading scale's two-line cell).  A bare forced break leaves the line to the
+% cell's own \leftskip/\rightskip, i.e. exactly Word's alignment.
+\newcommand*\syl@cellbreak{\unskip\penalty-\@M}
+
+% \long clone of etoolbox's \ifblank -- cell contents may contain \par
+\long\def\syl@ifblank#1{%
+  \expandafter\ifx\expandafter\relax\detokenize\expandafter{\@gobble#1?}\relax
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi}
+\long\def\syl@cellL#1#2#3{%
+  \begingroup
+    \let\SyllabusStrut\syl@cellstrut
+    \let\newline\syl@cellbreak
+    \SyllabusParAfterSkip#1\relax \syl@celltrail\z@skip
+    \leftskip\z@skip \rightskip\@flushglue \parfillskip\@flushglue
+    \parindent\z@ #2\relax\syl@ifblank{#3}{\syl@blankstrut}{\syl@padstrut#3}%
+    \SyllabusParAfterSkip\syl@celltrail\par
+  \endgroup}
+\long\def\syl@cellC#1#2#3{%
+  \begingroup
+    \let\SyllabusStrut\syl@cellstrut
+    \let\newline\syl@cellbreak
+    \SyllabusParAfterSkip#1\relax \syl@celltrail\z@skip
+    \leftskip\@flushglue \rightskip\@flushglue \parfillskip\z@skip
+    \parindent\z@ #2\relax\syl@ifblank{#3}{\syl@blankstrut}{\syl@padstrut#3}%
+    \SyllabusParAfterSkip\syl@celltrail\par
+  \endgroup}
+% same, with a top pad on the first line (Word space-before inside the cell)
+\long\def\syl@cellLpad#1#2#3#4{%
+  \begingroup\syl@cellpad#2\relax\syl@cellL{#1}{#3}{#4}\endgroup}
+\long\def\syl@cellCpad#1#2#3#4{%
+  \begingroup\syl@cellpad#2\relax\syl@cellC{#1}{#3}{#4}\endgroup}
+
+% Horizontal placement of a table.  Word 15+ (the sample, compatibilityMode 15)
+% puts the table's GRID on the text margin; Word <=14 (the blank template,
+% compatibilityMode 11 -- see ../tmpl_pp/settings.xml) puts the first cell's
+% TEXT on the margin, i.e. the grid hangs out to the left by that cell's own
+% left margin.  tabularray places every long-table chunk with \noindent inside
+% an \hbox to \linewidth, so \leftskip shifts it (and keeps it breakable).
+\newif\ifsyl@textflush \syl@textflushfalse
+\newcommand*\SyllabusTableTextFlush{\syl@textflushtrue}
+\newcommand*\SyllabusTableGridFlush{\syl@textflushfalse}
+\newlength\SyllabusTableIndent \setlength\SyllabusTableIndent{0pt}
+% outer scope of any table: no struts, no paragraph after-space
+%   #1 = the table family's Word left cell margin
+\newdimen\syl@cellmar
+\newcommand*\syl@tableouter[1]{%
+  \let\SyllabusStrut\relax
+  \SyllabusParAfterSkip\z@skip
+  \syl@cellmar#1\relax
+  \leftskip\SyllabusTableIndent
+  \ifsyl@textflush
+    \advance\leftskip-\dimexpr\syl@cellmar+0.5\SyllabusBorderWidth\relax
+  \fi}
+
+% tabularray's longtblr page-fit test is ~1.5bp more conservative than the
+% actual row height, so a row that Word still fits at the bottom of a page is
+% pushed to the next one.  \pagegoal is nudged for the duration of the table
+% only (the same mechanism \enlargethispage uses), which restores Word's
+% pagination without giving ordinary text extra room.
+\newlength\SyllabusTableFitSlack \setlength\SyllabusTableFitSlack{2bp}
+\newdimen\syl@savedpagegoal
+\newcommand*\syl@fitslackon{%
+  \syl@savedpagegoal\maxdimen
+  \ifdim\pagegoal<\maxdimen
+    \syl@savedpagegoal\pagegoal
+    \global\pagegoal\dimexpr\pagegoal+\SyllabusTableFitSlack\relax
+  \fi}
+\newcommand*\syl@fitslackoff{%
+  \ifdim\syl@savedpagegoal<\maxdimen
+    \ifdim\pagegoal<\maxdimen \global\pagegoal\syl@savedpagegoal \fi
+  \fi}
+
+% place a finished (unbreakable) table box in the vertical list, Word style
+\long\def\syl@placetable#1{%
+  \setbox\syl@tblrbox\hbox{#1}%
+  \syl@boxpre
+  \box\syl@tblrbox
+  \syl@boxpost}
+
+% ---------------------------------------------------------------------------
+% Configurable column geometry.  Every table environment takes an optional
+% key=value argument; `cols={w1,w2,...}' gives Word's TOTAL column widths in
+% big points (grid line to grid line), i.e. exactly the numbers in the docx
+% (twips/20).  The defaults are the ones used by the sample syllabus.
+% ---------------------------------------------------------------------------
+\def\syl@autostr{auto}          % per-row fill override sentinel
+\def\syl@cols@iii#1,#2,#3\@nil{%
+  \def\syl@colA{#1}\def\syl@colB{#2}\def\syl@colC{#3}}
+\def\syl@cols@iv#1,#2,#3,#4\@nil{%
+  \def\syl@colA{#1}\def\syl@colB{#2}\def\syl@colC{#3}\def\syl@colD{#4}}
+
+% ---------------------------------------------------------------------------
+% LabelTable (SPEC 8.1)   \begin{LabelTable}{<label column total width>}
+%   \Row{Label:}{value}            label bold 11pt
+%   \RowTenPt{Label}{value}        label bold 10pt
+%   \RowPlain{Label}{value}        label regular 11pt (\mdseries also works)
+%   \RowCont{value}                continuation row, empty (filled) label cell
+%   \Row[<keys>]{...}{...}         keys: plain, bold, small, nolabel
+%   Value cells: \par = \SyllabusLabelCellParSkip gap (5pt), \newline = none.
+% ---------------------------------------------------------------------------
+\newif\ifsyl@rowplain \newif\ifsyl@rowsmall \newif\ifsyl@rownolabel
+\def\syl@rowkey@plain{\syl@rowplaintrue}
+\def\syl@rowkey@bold{\syl@rowplainfalse}
+\def\syl@rowkey@small{\syl@rowsmalltrue}
+\def\syl@rowkey@nolabel{\syl@rownolabeltrue}
+\newcommand*\syl@rowkeys[1]{%
+  \syl@rowplainfalse\syl@rowsmallfalse\syl@rownolabelfalse
+  \@for\syl@key:=#1\do{%
+    \ifcsname syl@rowkey@\syl@key\endcsname
+      \csname syl@rowkey@\syl@key\endcsname
+    \fi}}
+
+% one emitter per label variant (invoked immediately, so the emitted tokens
+% carry the cell formatting literally)
+\long\def\syl@lt@rowA#1#2{%  bold 11pt label
+  \syl@addrow{{\syl@lt@label{\bfseries#1}}&{\syl@lt@value{#2}}\\}\ignorespaces}
+\long\def\syl@lt@rowB#1#2{%  bold 10pt label
+  \syl@addrow{{\syl@lt@labelten{\bfseries#1}}&{\syl@lt@value{#2}}\\}\ignorespaces}
+\long\def\syl@lt@rowC#1#2{%  regular 11pt label
+  \syl@addrow{{\syl@lt@label{#1}}&{\syl@lt@value{#2}}\\}\ignorespaces}
+\long\def\syl@lt@rowD#1#2{%  regular 10pt label
+  \syl@addrow{{\syl@lt@labelten{#1}}&{\syl@lt@value{#2}}\\}\ignorespaces}
+\long\def\syl@lt@rowN#1#2{%  continuation row: empty (still filled) label cell
+  \syl@addrow{{\syl@lt@label{}}&{\syl@lt@value{#2}}\\}\ignorespaces}
+
+\long\def\syl@lt@label#1{\syl@cellL{\z@skip}{}{#1}}
+\long\def\syl@lt@labelten#1{\syl@cellL{\z@skip}{\SyllabusSize{10}}{#1}}
+\long\def\syl@lt@value#1{\syl@cellL{\SyllabusLabelCellParSkip}{}{#1}}
+
+\newlength\syl@labelwd
+\newenvironment{LabelTable}[1]
+  {\syl@rowsclear
+   % the width is given in Word points (SPEC 8.1), i.e. "107.75pt" means
+   % 107.75 big points; 1bp = 1.00375pt
+   \setlength\syl@labelwd{#1}%
+   \setlength\syl@labelwd{1.00375\syl@labelwd}%
+   \def\Row{\@ifnextchar[\syl@labelrow{\syl@labelrow[]}}%
+   \long\def\syl@labelrow[##1]##2##3{%
+     \syl@rowkeys{##1}%
+     \ifsyl@rownolabel
+       \syl@lt@rowN{##2}{##3}%
+     \else
+       \ifsyl@rowsmall
+         \ifsyl@rowplain \syl@lt@rowD{##2}{##3}\else \syl@lt@rowB{##2}{##3}\fi
+       \else
+         \ifsyl@rowplain \syl@lt@rowC{##2}{##3}\else \syl@lt@rowA{##2}{##3}\fi
+       \fi
+     \fi}%
+   \long\def\RowTenPt##1##2{\syl@lt@rowB{##1}{##2}}%
+   \long\def\RowPlain##1##2{\syl@lt@rowC{##1}{##2}}%
+   \long\def\RowCont##1{\syl@lt@rowN{}{##1}}%
+   \ignorespaces}
+  {\par
+   \begingroup
+     \syl@tableouter{6bp}%     Word mar(left=120tw)
+     \SyllabusSize{11}%
+     \syl@cellasc\dimexpr\SyllabusAscentFactor\dimexpr11bp\relax\relax
+     \syl@boxpre
+     \syl@fitslackon
+     \expandafter\syl@labeltable\expandafter{\the\syl@rows}%
+     \syl@fitslackoff
+     \syl@boxpost
+   \endgroup
+   \ignorespacesafterend}
+
+% longtblr so that the table can break across pages, as it does in Word
+\newcommand\syl@labeltable[1]{%
+  \begin{longtblr}[presep=0pt,postsep=0pt]{
+      colspec={Q[t,l,wd=\dimexpr\syl@labelwd-12bp\relax,bg=USAFALabelFill]
+               Q[t,l,wd=\dimexpr\SyllabusTableWidth-\syl@labelwd-12bp\relax]},
+      rowsep=3bp, colsep=\dimexpr6bp-0.5\SyllabusBorderWidth\relax, stretch=0,
+      hlines={\SyllabusBorderWidth,USAFABorder},
+      vlines={\SyllabusBorderWidth,USAFABorder}}
+    #1
+  \end{longtblr}}
+
+% ---------------------------------------------------------------------------
+% COURSE METADATA (SPEC 8.1)
+%
+%   \SyllabusSetup{department=..., course=..., title=..., hours=..., term=...,
+%                  prereqs=..., coreqs=...,          % section 1
+%                  director=..., office=..., phone=..., email=...,
+%                  office-hours=...,                 % section 3a
+%                  letterhead=..., email-link=false} % overrides
+%
+%   \CourseIdentification[<label width>]  the whole of section 1's LabelTable
+%   \CourseDirectorTable[<label width>]   the whole of section 3a's LabelTable
+%   \Instructor{name}{office}{email}      one section 3b row
+%
+% Values are stored as raw token lists (keyval expands nothing) and handed to
+% \Row exactly one expansion step later, so a key may hold arbitrary markup --
+% the blank template's \FillIn{[...]} wrappers, \SyllabusHighlight{...}, commas
+% inside braces -- and the emitted row is token for token what the author would
+% otherwise have typed by hand.
+% ---------------------------------------------------------------------------
+% #1 = key name as the author writes it, #2 = the internal macro's name (they
+% differ for `office-hours', whose hyphen cannot appear in a control sequence)
+\def\syl@meta@declare#1#2{%
+  \global\expandafter\let\csname syl@meta@#2\endcsname\@empty
+  \define@key{sylsetup}{#1}{\expandafter\gdef\csname syl@meta@#2\endcsname{##1}}}
+\syl@meta@declare{department}{department}
+\syl@meta@declare{course}{course}
+\syl@meta@declare{title}{title}
+\syl@meta@declare{hours}{hours}
+\syl@meta@declare{term}{term}
+\syl@meta@declare{prereqs}{prereqs}
+\syl@meta@declare{coreqs}{coreqs}
+\syl@meta@declare{director}{director}
+\syl@meta@declare{office}{office}
+\syl@meta@declare{phone}{phone}
+\syl@meta@declare{email}{email}
+\syl@meta@declare{office-hours}{officehours}
+
+% letterhead=<text>   explicit letterhead line (used when it is not simply the
+%                     department name in capitals -- e.g. the blank template's
+%                     "DEPARTMENT OF \SyllabusHighlight{[FILL-IN]}")
+\newif\ifsyl@meta@lhset \syl@meta@lhsetfalse
+\define@key{sylsetup}{letterhead}{%
+  \gdef\syl@meta@letterhead{#1}\global\syl@meta@lhsettrue}
+% email-link=true|false   whether \CourseDirectorTable wraps the address in
+%                     \SyllabusEmail.  Turn it off for a placeholder address
+%                     that must not become a mailto: link.
+\newif\ifsyl@meta@emaillink \syl@meta@emaillinktrue
+\define@key{sylsetup}{email-link}[true]{\csname syl@meta@emaillink#1\endcsname}
+
+\newcommand\SyllabusSetup[1]{\setkeys{sylsetup}{#1}}
+
+% Letterhead precedence:  explicit \SyllabusDepartment  >  letterhead=  >
+% \MakeUppercase of department=.  Resolved at \begin{document} (the letterhead
+% is not drawn until page 1 ships) so that the keys may be set in any order.
+% Uppercasing wrapped content (\FillIn{...}, \SyllabusHighlight{...}) case-folds
+% the wrapped text too, which is rarely what such a placeholder wants: give the
+% letterhead= key instead whenever department= is not plain text.
+\newcommand*\syl@resolveletterhead{%
+  \ifsyl@deptexplicit\else
+    \ifsyl@meta@lhset
+      \global\let\syl@department\syl@meta@letterhead
+    \else
+      \ifx\syl@meta@department\@empty\else
+        \expandafter\gdef\expandafter\syl@department\expandafter{%
+          \expandafter\MakeUppercase\expandafter{\syl@meta@department}}%
+      \fi
+    \fi
+  \fi}
+\AtBeginDocument{\syl@resolveletterhead}
+
+% \syl@meta@row{<label>}<value macro> -> \Row{<label>}{<value tokens>}
+\long\def\syl@meta@row#1#2{\expandafter\syl@meta@row@\expandafter{#2}{#1}}
+\long\def\syl@meta@row@#1#2{\Row{#2}{#1}}
+
+\newcommand\CourseIdentification[1][107.75pt]{%
+  \begin{LabelTable}{#1}%
+    \syl@meta@row{Course Number:}\syl@meta@course
+    \syl@meta@row{Course Title:}\syl@meta@title
+    \syl@meta@row{Semester Hours:}\syl@meta@hours
+    \syl@meta@row{Term:}\syl@meta@term
+    \syl@meta@row{Department:}\syl@meta@department
+    \syl@meta@row{Prerequisites:}\syl@meta@prereqs
+    \syl@meta@row{Co-requisites:}\syl@meta@coreqs
+  \end{LabelTable}}
+
+\newcommand*\syl@meta@mailrow{%
+  \ifsyl@meta@emaillink
+    \expandafter\syl@meta@mailrow@link
+  \else
+    \expandafter\syl@meta@mailrow@raw
+  \fi}
+\newcommand*\syl@meta@mailrow@link{%
+  \expandafter\syl@meta@mailcell\expandafter{\syl@meta@email}}
+\newcommand*\syl@meta@mailrow@raw{\syl@meta@row{Email:}\syl@meta@email}
+\long\def\syl@meta@mailcell#1{\Row{Email:}{\SyllabusEmail{#1}}}
+
+\newcommand\CourseDirectorTable[1][90pt]{%
+  \begin{LabelTable}{#1}%
+    \syl@meta@row{Name / Rank:}\syl@meta@director
+    \syl@meta@row{Office:}\syl@meta@office
+    \syl@meta@row{Phone:}\syl@meta@phone
+    \syl@meta@mailrow
+    \syl@meta@row{Office Hours:}\syl@meta@officehours
+  \end{LabelTable}}
+
+% \Instructor{name}{office}{email} -- one section 3b row.  The non-empty parts
+% are joined with ", " and the address is linked, so an instructor with no
+% published address (empty third argument) gets no trailing separator, and an
+% instructor with no office (empty second argument) none either.
+\long\def\Instructor#1#2#3{%
+  \syl@ifblank{#2}
+    {\syl@ifblank{#3}
+       {\Row{Instructor:}{#1}}
+       {\Row{Instructor:}{#1, \SyllabusEmail{#3}}}}
+    {\syl@ifblank{#3}
+       {\Row{Instructor:}{#1, #2}}
+       {\Row{Instructor:}{#1, #2, \SyllabusEmail{#3}}}}}
+
+% ---------------------------------------------------------------------------
+% MaterialsTable (SPEC 8.2)  cols 21 / 176.75 / 117 / 153.25pt
+%   \begin{MaterialsTable}[<keys>]
+%       cols={21,176.75,117,153.25}  Word total column widths, big points
+%       numalign=c|l                 alignment of the "#" column body cells
+%       bodysize=11                  point size of the body cells (cols 2-4)
+%       rowfill=band|alt             band = every body row USAFAAltFill (Word
+%                                    row{2-Z}); alt = F0F3F9/FFFFFF alternating
+%   \MRow[alt|white]{1}{title}{authors}{edition}   (aliases \Row, \Material)
+%   \MRow*[alt|white]{title}{authors}{edition}     same, "#" column numbered
+%                                    automatically (1, 2, 3 ... per table)
+%   \Header{a}{b}{c}{d} replaces the auto header row
+% ---------------------------------------------------------------------------
+\newdimen\syl@mtwA \newdimen\syl@mtwB \newdimen\syl@mtwC \newdimen\syl@mtwD
+\define@key{sylmt}{cols}{\syl@cols@iv#1\@nil
+  \syl@mtwA\syl@colA bp\relax \syl@mtwB\syl@colB bp\relax
+  \syl@mtwC\syl@colC bp\relax \syl@mtwD\syl@colD bp\relax}
+\define@key{sylmt}{numalign}{\def\syl@mt@numalign{#1}%
+  \ifstrequal{#1}{c}{\let\syl@mt@numcell\syl@cellC}{\let\syl@mt@numcell\syl@cellL}}
+\define@key{sylmt}{bodysize}{\def\syl@mt@bodysize{#1}}
+\define@key{sylmt}{rowfill}{\def\syl@mt@rowfill{#1}}
+
+\long\def\syl@mt@head#1{\syl@cellC{\z@skip}{\SyllabusSize{10}\bfseries\color{white}}{#1}}
+\long\def\syl@mt@num#1{%
+  \syl@mt@numcell{\SyllabusMaterialCellParSkip}{\SyllabusSize{10}}%
+    {\syl@raisecell{10}{#1}}}
+\long\def\syl@mt@text#1{\syl@cellL{\SyllabusMaterialCellParSkip}{}{#1}}
+\long\def\syl@mt@sethead#1#2#3#4{%
+  \syl@sethead{{\syl@mt@head{#1}}&{\syl@mt@head{#2}}&%
+               {\syl@mt@head{#3}}&{\syl@mt@head{#4}}\\}\ignorespaces}
+
+\newcounter{syl@mrow}
+\newenvironment{MaterialsTable}[1][]
+  {\syl@rowsclear
+   \setcounter{syl@mrow}{0}%
+   \syl@mtwA=21bp \syl@mtwB=176.75bp \syl@mtwC=117bp \syl@mtwD=153.25bp
+   \def\syl@mt@numalign{c}\let\syl@mt@numcell\syl@cellC
+   \def\syl@mt@bodysize{11}\def\syl@mt@rowfill{band}%
+   \setkeys{sylmt}{#1}%
+   \syl@mt@sethead{\#}{Title / Description}{Author(s)}{Edition / Notes}%
+   \long\def\Header##1##2##3##4{\syl@mt@sethead{##1}{##2}{##3}{##4}}%
+   % \MRow -> explicit number; \MRow* -> the row's own position in the table.
+   % The number is frozen into the row's token list HERE (the rows are typeset
+   % later, in one go), which is why it is expanded through \syl@mrowauto@@.
+   \def\MRow{\@ifstar\syl@mrowauto\syl@mrownum}%
+   \def\syl@mrownum{\@ifnextchar[\syl@mrow@{\syl@mrow@[auto]}}%
+   \def\syl@mrowauto{\@ifnextchar[\syl@mrowauto@{\syl@mrowauto@[auto]}}%
+   \long\def\syl@mrowauto@[##1]##2##3##4{%
+     \edef\syl@numtmp{\the\numexpr\value{syl@mrow}+1\relax}%
+     \expandafter\syl@mrowauto@@\expandafter{\syl@numtmp}{##1}{##2}{##3}{##4}}%
+   \long\def\syl@mrowauto@@##1##2##3##4##5{\syl@mrow@[##2]{##1}{##3}{##4}{##5}}%
+   \long\def\syl@mrow@[##1]##2##3##4##5{%
+     \stepcounter{syl@mrow}%
+     \edef\syl@fill{##1}%
+     \ifx\syl@fill\syl@autostr
+       \ifdefstring{\syl@mt@rowfill}{alt}
+         {\ifodd\value{syl@mrow}\def\syl@fill{USAFAAltFill}\else
+            \def\syl@fill{white}\fi}
+         {\def\syl@fill{USAFAAltFill}}%
+     \else
+       \expandafter\ifstrequal\expandafter{\syl@fill}{alt}
+         {\def\syl@fill{USAFAAltFill}}{}%
+       \expandafter\ifstrequal\expandafter{\syl@fill}{white}
+         {\def\syl@fill{white}}{}%
+     \fi
+     \expandafter\syl@mrowemit\expandafter{\syl@fill}{##2}{##3}{##4}{##5}}%
+   \long\def\syl@mrowemit##1##2##3##4##5{%
+     \syl@addrow{{\SetRow{bg=##1}\syl@mt@num{##2}}&{\syl@mt@text{##3}}&%
+                 {\syl@mt@text{##4}}&{\syl@mt@text{##5}}\\}\ignorespaces}%
+   \let\Row\MRow \let\Material\MRow
+   \ignorespaces}
+  {\par
+   \syl@mergehead
+   \begingroup
+     \syl@tableouter{5bp}%     Word mar(left=100tw)
+     \SyllabusSize{\syl@mt@bodysize}%
+     \syl@cellasc\dimexpr\SyllabusAscentFactor
+                 \dimexpr\syl@mt@bodysize bp\relax\relax
+     \syl@boxpre
+     \syl@fitslackon
+     \expandafter\syl@materialstable\expandafter{\the\syl@rows}%
+     \syl@fitslackoff
+     \syl@boxpost
+   \endgroup
+   \ignorespacesafterend}
+
+% tabularray scans the colspec with expl3 catcodes, where @ is NOT a letter, so
+% the geometry is baked into a fully expanded token list before it is handed over
+\long\def\syl@materialstable#1{%
+  \edef\syl@tblspec{%
+    Q[t,\syl@mt@numalign,wd=\the\dimexpr\syl@mtwA-10bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@mtwB-10bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@mtwC-10bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@mtwD-10bp\relax]}%
+  \expandafter\syl@materialstable@\expandafter{\syl@tblspec}{#1}}
+\long\def\syl@materialstable@#1#2{%
+  \begin{longtblr}[presep=0pt,postsep=0pt]{
+      colspec={#1},
+      rowsep=3bp, colsep=\dimexpr5bp-0.5\SyllabusBorderWidth\relax, stretch=0,
+      row{1}={bg=USAFANavy},
+      hlines={\SyllabusBorderWidth,USAFABorder},
+      vlines={\SyllabusBorderWidth,USAFABorder},
+      % header row never breaks off its first body row (see the Tables preamble)
+      hborder{2}={pagebreak=no}}
+    #2
+  \end{longtblr}}
+
+% ---------------------------------------------------------------------------
+% AssessmentTable (SPEC 8.3)  cols 274.25 / 103.75 / 90pt
+%   \begin{AssessmentTable}[cols={274.25,103.75,90}]
+%   \ARow[alt|white]{desc}{pts}{pct}        \ATotal{2600 pts.}{100\%}
+% ---------------------------------------------------------------------------
+\newdimen\syl@atwA \newdimen\syl@atwB \newdimen\syl@atwC
+\define@key{sylat}{cols}{\syl@cols@iii#1\@nil
+  \syl@atwA\syl@colA bp\relax \syl@atwB\syl@colB bp\relax
+  \syl@atwC\syl@colC bp\relax}
+\long\def\syl@at@head#1{\syl@cellC{\z@skip}{\SyllabusSize{10}\bfseries\color{white}}{#1}}
+\long\def\syl@at@body#1{\syl@cellL{\z@skip}{\SyllabusSize{10}\itshape\color{USAFAGray}}{#1}}
+\long\def\syl@at@sethead#1#2#3{%
+  \syl@sethead{{\syl@at@head{#1}}&{\syl@at@head{#2}}&{\syl@at@head{#3}}\\}\ignorespaces}
+
+\newcounter{syl@arow}
+\newenvironment{AssessmentTable}[1][]
+  {\syl@rowsclear
+   \setcounter{syl@arow}{0}%
+   \syl@atwA=274.25bp \syl@atwB=103.75bp \syl@atwC=90bp
+   \setkeys{sylat}{#1}%
+   \syl@at@sethead{Course Assessment Components}{Points / Weight}{\% of Grade}%
+   \long\def\Header##1##2##3{\syl@at@sethead{##1}{##2}{##3}}%
+   \def\ARow{\@ifnextchar[\syl@arow@{\syl@arow@[auto]}}%
+   \long\def\syl@arow@[##1]##2##3##4{%
+     \stepcounter{syl@arow}%
+     \edef\syl@fill{##1}%
+     \ifx\syl@fill\syl@autostr
+       \ifodd\value{syl@arow}\def\syl@fill{USAFAAltFill}\else\def\syl@fill{white}\fi
+     \else
+       \expandafter\ifstrequal\expandafter{\syl@fill}{alt}
+         {\def\syl@fill{USAFAAltFill}}{}%
+       \expandafter\ifstrequal\expandafter{\syl@fill}{white}
+         {\def\syl@fill{white}}{}%
+     \fi
+     \expandafter\syl@arowemit\expandafter{\syl@fill}{##2}{##3}{##4}}%
+   \long\def\syl@arowemit##1##2##3##4{%
+     \syl@addrow{{\SetRow{bg=##1}\syl@at@body{##2}}&%
+                 {\syl@at@body{##3}}&{\syl@at@body{##4}}\\}\ignorespaces}%
+   \let\Row\ARow
+   \long\def\ATotal##1##2{%
+     \syl@addrow{{\SetRow{bg=USAFALabelFill}%
+        \syl@at@body{\upshape\bfseries\color{black}TOTAL}}&%
+       {\syl@at@body{\bfseries##1}}&%
+       {\syl@at@body{\upshape\bfseries\color{black}##2}}\\}\ignorespaces}%
+   \ignorespaces}
+  {\par
+   \syl@mergehead
+   \begingroup
+     \syl@tableouter{5bp}%     Word mar(left=100tw)
+     \SyllabusSize{10}%
+     \syl@cellasc\dimexpr\SyllabusAscentFactor\dimexpr10bp\relax\relax
+     \syl@boxpre
+     \syl@fitslackon
+     \expandafter\syl@asstable\expandafter{\the\syl@rows}%
+     \syl@fitslackoff
+     \syl@boxpost
+   \endgroup
+   \ignorespacesafterend}
+
+\long\def\syl@asstable#1{%
+  \edef\syl@tblspec{%
+    Q[t,l,wd=\the\dimexpr\syl@atwA-10bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@atwB-10bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@atwC-10bp\relax]}%
+  \expandafter\syl@asstable@\expandafter{\syl@tblspec}{#1}}
+\long\def\syl@asstable@#1#2{%
+  \begin{longtblr}[presep=0pt,postsep=0pt]{
+      colspec={#1},
+      rowsep=3bp, colsep=\dimexpr5bp-0.5\SyllabusBorderWidth\relax, stretch=0,
+      row{1}={bg=USAFANavy},
+      hlines={\SyllabusBorderWidth,USAFABorder},
+      vlines={\SyllabusBorderWidth,USAFABorder},
+      % header row never breaks off its first body row (see the Tables preamble)
+      hborder{2}={pagebreak=no}}
+    #2
+  \end{longtblr}}
+
+% ---------------------------------------------------------------------------
+% GradingScaleTable (SPEC 8.4)  10 equal columns of 46.8pt
+%   \GradeCell{100\%-93\%}       one call per column; header letters are
+%                                auto (A A- B+ B B- C+ C C- D F)
+%   \Grade[dark]{A}{100\%-93\%}  explicit letter / black body text
+% ---------------------------------------------------------------------------
+\long\def\syl@gt@emit#1#2#3{\syl@addrow{{#2\syl@gt@cell{#1#3}}}}
+\long\def\syl@gt@head#1{\syl@cellC{\z@skip}{\SyllabusSize{10}\bfseries\color{white}}{#1}}
+\long\def\syl@gt@cell#1{\syl@cellC{\z@skip}{\SyllabusSize{10}\itshape\color{USAFAGray}}{#1}}
+\def\syl@gradeletter#1{%
+  \ifcase#1\or A\or A-\or B+\or B\or B-\or C+\or C\or C-\or D\or F\fi}
+
+\newcounter{syl@gcol}
+\newenvironment{GradingScaleTable}
+  {\syl@rowsclear
+   \setcounter{syl@gcol}{0}%
+   \def\Grade{\@ifnextchar[\syl@grade@{\syl@grade@[gray]}}%
+   \long\def\syl@grade@[##1]##2##3{%
+     \stepcounter{syl@gcol}%
+     \ifnum\value{syl@gcol}>\@ne
+       \global\syl@head\expandafter{\the\syl@head&}%
+       \syl@addrow{&}%
+     \fi
+     \global\syl@head\expandafter{\the\syl@head{\syl@gt@head{##2}}}%
+     % odd columns carry the alternate fill (SPEC 8.4)
+     \ifstrequal{##1}{dark}{\def\syl@gtx{\color{black}}}{\let\syl@gtx\@empty}%
+     \ifodd\value{syl@gcol}
+       \expandafter\syl@gt@emit\expandafter{\syl@gtx}{\SetCell{bg=USAFAAltFill}}{##3}%
+     \else
+       \expandafter\syl@gt@emit\expandafter{\syl@gtx}{}{##3}%
+     \fi
+     \ignorespaces}%
+   \long\def\GradeCell##1{%
+     \edef\syl@gletter{\syl@gradeletter{\the\numexpr\value{syl@gcol}+1\relax}}%
+     \expandafter\Grade\expandafter{\syl@gletter}{##1}}%
+   \ignorespaces}
+  {\par
+   \global\syl@head\expandafter{\the\syl@head\\}%
+   \global\syl@rows\expandafter{\the\syl@rows\\}%
+   \syl@mergehead
+   \begingroup
+     \syl@tableouter{3bp}%     Word mar(left=60tw)
+     \SyllabusSize{10}%
+     \syl@cellasc\dimexpr\SyllabusAscentFactor\dimexpr10bp\relax\relax
+     \syl@boxpre
+     \syl@fitslackon
+     \expandafter\syl@gradetable\expandafter{\the\syl@rows}%
+     \syl@fitslackoff
+     \syl@boxpost
+   \endgroup
+   \ignorespacesafterend}
+
+% The standard USAFA scale, the same ten ranges in every syllabus that does not
+% deviate from it.  A course with its own cut-offs writes the environment out.
+\newcommand*\StandardGradingScale{%
+  \begin{GradingScaleTable}
+  \GradeCell{100\%-93\%}%
+  \GradeCell{92\% - 90\%}%
+  \GradeCell{89\% - 87\%}%
+  \GradeCell{86\% - 83\%}%
+  \GradeCell{82\% - 80\%}%
+  \GradeCell{79\% - 77\%}%
+  \GradeCell{76\% - 73\%}%
+  \GradeCell{72\% - 70\%}%
+  \GradeCell{69\% - 60\%}%
+  \GradeCell{59\% - 0\%}%
+  \end{GradingScaleTable}}
+
+\newcommand\syl@gradetable[1]{%
+  \begin{longtblr}[presep=0pt,postsep=0pt]{
+      colspec={*{\value{syl@gcol}}{Q[t,c,wd=\dimexpr46.8bp-6bp\relax]}},
+      rowsep=2bp, colsep=\dimexpr3bp-0.5\SyllabusBorderWidth\relax, stretch=0,
+      row{1}={bg=USAFANavy},
+      hlines={\SyllabusBorderWidth,USAFABorder},
+      vlines={\SyllabusBorderWidth,USAFABorder},
+      % header row never breaks off its first body row (see the Tables preamble)
+      hborder{2}={pagebreak=no}}
+    #1
+  \end{longtblr}}
+
+% ---------------------------------------------------------------------------
+% ScheduleTable (SPEC 8.5)  cols 46.15 / 223.6 / 99 / 98.75pt, BLACK hairlines
+%   \begin{ScheduleTable}[cols={46.15,223.6,99,98.75}]
+%   \Lesson{1}{topic}{pre-flight}{graded}   explicit lesson number
+%   \Lesson*{topic}{pre-flight}{graded}     number = the row's position
+%     (the starred form is what carries the number, so the four-argument form
+%      keeps meaning exactly what it always did -- \Lesson{}{}{}{} is still a
+%      row with an EMPTY lesson cell, which is what the blank template needs)
+%   Word gives these cell paragraphs 3pt before/after (cell margins are 0),
+%   which is equivalent to rowsep=3bp plus a 3bp gap between paragraphs.
+% ---------------------------------------------------------------------------
+\newdimen\syl@stwA \newdimen\syl@stwB \newdimen\syl@stwC \newdimen\syl@stwD
+\define@key{sylst}{cols}{\syl@cols@iv#1\@nil
+  \syl@stwA\syl@colA bp\relax \syl@stwB\syl@colB bp\relax
+  \syl@stwC\syl@colC bp\relax \syl@stwD\syl@colD bp\relax}
+% Word puts the top of every cell's first line box at the same height, so a
+% cell whose font is larger than the table body size sits on a *higher*
+% baseline.  Single-line cells recover that by raising the content inside a
+% zero-size box (the row height keeps coming from the uniform strut).
+\long\def\syl@raisecell#1#2{%
+  \raisebox{\dimexpr\syl@cellasc-\SyllabusAscentFactor\dimexpr#1bp\relax\relax}%
+    [\z@][\z@]{#2}}
+\long\def\syl@st@head#1{%
+  \syl@cellC{\SyllabusScheduleParSkip}{\SyllabusSizeSingle{12}\bfseries}
+    {\syl@raisecell{12}{#1}}}
+\long\def\syl@st@num#1{%
+  \syl@cellC{\SyllabusScheduleParSkip}{\SyllabusSizeSingle{12}}
+    {\syl@raisecell{12}{#1}}}
+\long\def\syl@st@text#1{%
+  \syl@cellL{\SyllabusScheduleParSkip}{\SyllabusSizeSingle{10}}{#1}}
+\long\def\syl@st@sethead#1#2#3#4{%
+  \syl@sethead{{\syl@st@head{#1}}&{\syl@st@head{#2}}&%
+               {\syl@st@head{#3}}&{\syl@st@head{#4}}\\}\ignorespaces}
+
+\newcounter{syl@lrow}
+\newenvironment{ScheduleTable}[1][]
+  {\syl@rowsclear
+   \setcounter{syl@lrow}{0}%
+   \syl@stwA=46.15bp \syl@stwB=223.6bp \syl@stwC=99bp \syl@stwD=98.75bp
+   \setkeys{sylst}{#1}%
+   \syl@st@sethead{Lesson}{Topic}{Pre-Flight}{Graded Event}%
+   \long\def\Header##1##2##3##4{\syl@st@sethead{##1}{##2}{##3}{##4}}%
+   \long\def\syl@lesson@##1##2##3##4{%
+     \stepcounter{syl@lrow}%
+     \syl@addrow{{\syl@st@num{##1}}&{\syl@st@text{##2}}&%
+                 {\syl@st@text{##3}}&{\syl@st@text{##4}}\\}\ignorespaces}%
+   % \Lesson* numbers the row from the table's own row counter; the number is
+   % frozen into the row's token list here, because the rows are typeset later
+   \def\Lesson{\@ifstar\syl@lessonauto\syl@lesson@}%
+   \long\def\syl@lessonauto##1##2##3{%
+     \edef\syl@numtmp{\the\numexpr\value{syl@lrow}+1\relax}%
+     \expandafter\syl@lessonauto@\expandafter{\syl@numtmp}{##1}{##2}{##3}}%
+   \long\def\syl@lessonauto@##1##2##3##4{\syl@lesson@{##1}{##2}{##3}{##4}}%
+   \let\Row\Lesson
+   \ignorespaces}
+  {\par
+   \syl@mergehead
+   \begingroup
+     \syl@tableouter{5.4bp}%   Word default mar(left=108tw)
+     \SyllabusSize{12}%
+     \syl@cellasc\dimexpr\SyllabusAscentFactor\dimexpr10bp\relax\relax
+     % the schedule's empty cells carry an explicit Times New Roman paragraph
+     % mark, so they are exactly as tall as a text line (see \SyllabusEmptyCellHeight)
+     \setlength\SyllabusEmptyCellHeight{\z@}%
+     \syl@boxpre
+     \syl@fitslackon
+     \expandafter\syl@schedtable\expandafter{\the\syl@rows}%
+     \syl@fitslackoff
+     \syl@boxpost
+   \endgroup
+   \ignorespacesafterend}
+
+\long\def\syl@schedtable#1{%
+  \edef\syl@tblspec{%
+    Q[t,c,wd=\the\dimexpr\syl@stwA-10.8bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@stwB-10.8bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@stwC-10.8bp\relax]
+    Q[t,l,wd=\the\dimexpr\syl@stwD-10.8bp\relax]}%
+  \expandafter\syl@schedtable@\expandafter{\syl@tblspec}{#1}}
+\long\def\syl@schedtable@#1#2{%
+  \begin{longtblr}[presep=0pt,postsep=0pt]{
+      colspec={#1},
+      rowsep=3bp, colsep=\dimexpr5.4bp-0.5\SyllabusBorderWidth\relax, stretch=0,
+      hlines={\SyllabusBorderWidth,black},
+      vlines={\SyllabusBorderWidth,black},
+      % header row never breaks off its first body row (see the Tables preamble)
+      hborder{2}={pagebreak=no}}
+    #2
+  \end{longtblr}}
+
+\endinput

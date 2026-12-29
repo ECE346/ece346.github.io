@@ -1,0 +1,243 @@
+% !LW recipe = latexmk (xelatex)
+\documentclass{article}
+\usepackage{usafasyllabus}
+
+% Placeholder styling, local to this file: every bracketed prompt below is
+% wrapped in \FillIn{...}, which sets it in gray italic the way the Word
+% template does.  Replace \FillIn{[...]} with your own upright black text as
+% you fill each field in; when the document is finished no \FillIn is left.
+% Each use bumps a counter, and the build prints a warning naming how many
+% placeholders are still in the document -- the syllabus is finished when that
+% warning stops appearing.
+\definecolor{FillInGray}{HTML}{555555}
+\newcounter{fillins}
+% tabularray typesets every table cell twice (once to measure it, once for
+% real), so the counter is bumped only outside the measuring pass -- otherwise
+% every placeholder inside a table would be counted twice.
+\ExplSyntaxOn
+\newcommand\IfCellMeasuring{\bool_if:NTF \lTblrMeasuringBool}
+\ExplSyntaxOff
+\newcommand{\FillIn}[1]{%
+  \IfCellMeasuring{}{\stepcounter{fillins}}{\itshape\color{FillInGray}#1}}
+\AtEndDocument{%
+  \ifnum\value{fillins}>0
+    \PackageWarningNoLine{template.tex}{%
+      \the\value{fillins} placeholder fields still contain [FILL-IN] text}%
+  \fi}
+
+% Course metadata, in one place.  Every value here is typeset by
+% \CourseIdentification (section 1) and \CourseDirectorTable (section 3a)
+% below, so each fact is written exactly once.
+\SyllabusSetup{
+  department   = {Electrical and Computer Engineering},
+  course       = {ECE 346},
+  title        = {Engineering Mathematics with ECE Applications},
+  hours        = {3.0},
+  term         = {Spring 2027},
+  prereqs      = {Math 243, Math 245, and Data Sci 220},
+  coreqs       = {None},
+  director     = {Dr. Stan Baek},
+  office       = {Fairchild 2E38},
+  phone        = {(719) 333-6215},
+  email        = {stanley.baek@afacademy.af.edu},
+  office-hours = {By appointment},
+  letterhead   = {DEPARTMENT OF ELECTRICAL AND COMPUTER ENGINEERING},
+  email-link   = false,
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\SyllabusSection{COURSE IDENTIFICATION}
+
+\CourseIdentification[112.25pt]
+
+% \SyllabusNote{Complete all fields. Course number must match the official Curriculum Handbook designation.}
+
+% ---------------------------------------------------------------- 2
+\SyllabusSection{COURSE DESCRIPTION}
+
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=6bp\relax
+This course covers advanced mathematical concepts essential for success in Electrical and Computer Engineering. Topics include discrete mathematics, probability, and applied statistics, with a focus on both analytical and numerical methods. Emphasis is placed on real-world ECE applications of these techniques.\par}
+
+% ---------------------------------------------------------------- 3
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=3bp\relax\mbox{}\par}
+\NotForPARelease
+\SyllabusSection{COURSE DIRECTOR / INSTRUCTOR INFORMATION}
+
+\SyllabusSubsection{Course Director}
+
+\CourseDirectorTable
+
+\SyllabusSpaceBefore{6bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=0bp\relax\mbox{}\par}
+
+\SyllabusSubsection{Instructors}
+
+\begin{LabelTable}{90pt}
+\Row{Instructor:}{Dr. Stan Baek, 2E35}
+\Row{Instructor:}{Col Juan Jurado, 2F6A}
+\end{LabelTable}
+
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=6bp\relax\mbox{}\par}
+
+% ---------------------------------------------------------------- 4
+\SyllabusSection{STUDENT LEARNING OUTCOMES}
+
+\SyllabusSubsection{Course Learning Outcomes}
+
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=3bp\relax
+Upon successful completion of this course, cadets will be able to:\par}
+
+{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=2bp\relax
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{1.\ \ }Apply propositional and predicate logic, including logical equivalence, quantifiers, and rules of inference, to reason about and solve engineering problems.\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{2.\ \ }Construct and evaluate mathematical proofs, using direct proof, proof by contradiction, and induction.\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{3.\ \ }Analyze and manipulate sets, functions, sequences, summations, and algorithms, including assessing algorithmic growth and basic computational complexity.\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{4.\ \ }Develop and analyze probability models for discrete and continuous random variables, including joint, conditional, and marginal distributions, to quantify uncertainty in engineering systems.\par
+\SyllabusSpaceBefore{2bp}\hangindent=36bp\hangafter=1\relax
+\hspace*{18bp}\textbf{5.\ \ }Perform Bayesian inference and estimation, including linear regression and hypothesis testing, to make data-driven engineering decisions.\par}
+
+% \SyllabusNote{Learning outcomes should align with program-level and USAFA institutional outcomes. Use approved outcome language from the departmental curriculum map where applicable.}
+
+% ---------------------------------------------------------------- 5
+\SyllabusSection{REQUIRED MATERIALS}
+
+\begin{MaterialsTable}[cols={21,261,99,87},numalign=l,bodysize=10,rowfill=alt]
+\MRow{1}{Discrete Mathematics and Its Applications}{K. H. Rosen}{8th ed., McGraw-Hill, 2019}
+\MRow{2}{Introduction to Probability}{D. P. Bertsekas and J. N. Tsitsiklis}{2nd ed., Athena Scientific, 2008}
+\end{MaterialsTable}
+
+%\SyllabusNote{All communication and course materials are provided through the course and section Teams. Supplementary videos are posted to the course YouTube channel, and GitHub is used for cadets to submit source code for programming assignments.}
+
+% ---------------------------------------------------------------- 6
+\SyllabusSection{GRADING}
+
+\SyllabusSubsection{Assignments/Course Assessments}
+
+\begin{AssessmentTable}[cols={288,90,90}]
+\ARow[alt]{Graded Reviews (3 GRs)}{}{45\%}
+\ARow[white]{Homework}{}{20\%}
+\ARow[alt]{Quizzes}{}{10\%}
+\ARow[white]{Final}{}{25\%}
+\ATotal{}{100\%}
+\end{AssessmentTable}
+
+\SyllabusNote{Two grade distributions apply. The progressive (in-semester) distribution is GR 40\%, Homework 40\%, and Quizzes 20\% (Total 100\%). The final distribution is shown above. Electrical and Computer Engineering courses are contract graded on the 100-point scale shown below.}
+
+\SyllabusSpaceBefore{6bp}{\fontsize{12}{16.97}\selectfont\SyllabusParAfterSkip=0bp\relax\mbox{}\par}
+
+\SyllabusSubsection{Grading Scale}
+
+\begin{GradingScaleTable}
+\GradeCell{100\%-93.00\%}
+\GradeCell{92.99\% - 90.00\%}
+\GradeCell{89.99\% -87.00\%}
+\GradeCell{86.99\% - 83.00\%}
+\GradeCell{82.99\% - 80.00\%}
+\GradeCell{79.99\% - 77.00\%}
+\GradeCell{76.99\% - 73.00\%}
+\GradeCell{72.99\% - 70.00\%}
+\GradeCell{69.99\% - 60.00\%}
+\GradeCell{59.99\% - 0\%}
+\end{GradingScaleTable}
+
+% \SyllabusNote{You must complete all minimum functionalities on projects in order to complete the course. Even if an assignment is so late that no credit will be received, the assignment must be completed to the satisfaction of the instructor to prevent a grade of \textquotedbl Incomplete.\textquotedbl}
+
+\SyllabusSubsection{Assignment Description}
+
+\begin{LabelTable}{90pt}
+\Row{Graded Reviews}{Closed-book, closed-notes exams taken individually; no collaboration or electronic devices are permitted during the event.}
+\Row{Homework}{Posted on Gradescope; cadets submit source code via GitHub for programming assignments.}
+\Row{Quizzes}{Given at instructor discretion; closed textbook and notes. Testable material includes concepts from lectures, exercises, homework, and assigned readings.}
+\Row{Final}{Comprehensive closed-book, closed-notes final event covering material from the full course.}
+\end{LabelTable}
+
+%\SyllabusNote{\ Add or remove rows as needed.}
+
+% ---------------------------------------------------------------- 7
+\SyllabusSection{COURSE POLICIES}
+
+\begin{LabelTable}{80.75pt}
+\Row{Attendance / CAS}{For CAS notification, email your instructor prior to your absence with the lesson number, date, and a descriptive reason as soon as possible. Check your SCA to see whether instructor permission is required; if so, request it before the absence. If you miss class, you are responsible for all material covered. For a scheduled absence (SCA, team trip, scheduled surgery), complete all graded work before the absence. For an unscheduled absence (e.g., AOC-approved bedrest or a family emergency), complete all work on the first full class day you return to duty to avoid a late penalty. For unique circumstances (e.g., concussion protocol), communicate early and often with the instructor.}
+\Row{Academic Integrity}{%
+{\fontsize{12}{15.98}\selectfont\itshape See the Cadet Wing Honor Code for details. \CellParTight}%
+{\fontsize{12}{14.65}\selectfont\ }Unless otherwise noted on an assignment, you may collaborate with other cadets currently enrolled in the course, but all graded work must be your own. Copying another person's work, with or without documentation, results in no academic credit; copying without attribution is an honor code violation. GRs are individual efforts with no collaboration, and all electronic devices must be out of sight. Authorized resources include course-site material and online sources on Python syntax only, never solutions to similar challenges.}
+\Row{Late Work}{All work is due as shown on Gradescope; the cutoff for on-time submission is 0700 on the due date. Late days are counted in 24-hour periods. You have 5 grace days (self-granted extensions), with no more than 2 used per assignment. After grace days are exhausted, late work is discounted 20\% for the first day and 10\% per day thereafter. Every assignment has a hard deadline 4 calendar days past the original due date; no submissions (penalty or not) are accepted after the hard deadline, after the solution is published, or for the assignments immediately before GRs. Instructor-granted extensions are considered only after all grace days are used and only in exceptional situations (reimaging a hard drive does not qualify).}
+\Row{Exams \& Quizzes}{All exams and quizzes are closed textbook and notes. Quizzes are given at instructor discretion. For a scheduled absence from a GR, inform your instructor as soon as possible beforehand and schedule a make-up. For an unscheduled absence, contact ESEC (x3190) within two working days to schedule a makeup; exceptions are granted only by the Department Head (USAFA FOI 537-3).}
+\Row{EI }{Schedule EI with an instructor if you are having difficulty with the course material. You must have read the assignment and attempted the homework before requesting EI. You are responsible for any material, quizzes, or assignments announced while you were absent, so check with a classmate in your section after an absence.}
+\Row{Use of AI Tools}{This course operates at GenAI Use Level 2 (brainstorming / idea generation). You may consult GenAI tools (ChatGPT, Gemini, Copilot, etc.) for initial brainstorming or idea generation and to support your learning---clarifying concepts, studying terminology, generating practice problems, and interpreting error messages---but all submitted work must be your own, created without GenAI. Do not use GenAI to generate solutions for assignments, labs, projects, or exams, or to edit GenAI output and submit it as your own. Any GenAI use must be acknowledged in your documentation statement. See the \href{https://ece346.github.io/ai-policy/}{course AI Usage Policy} for the full policy and examples of acceptable versus unacceptable use.}
+\RowTenPt{Documentation Statement}{Document all help received from any source other than your instructor or instructor-provided materials (including your textbook). Each statement must describe what assistance was provided, how it was used, and who provided it. If no help was received, state \textquotedbl None.\textquotedbl\ If you checked answers with anyone, document with whom, on which problems, and whether you made changes and why. Vague documentation statements receive a 5\% deduction.}
+\end{LabelTable}
+
+%\SyllabusNote{All bracketed fields must be completed by the Course Director prior to submission to Department Leadership.}
+
+% ---------------------------------------------------------------- 8
+\SyllabusSection{ADDITIONAL INFORMATION}
+
+\SyllabusSpaceBefore{3bp}{\fontsize{12}{15.98}\selectfont\SyllabusParAfterSkip=3bp\relax
+This course is designed to help in your development as an engineer. Feel free to provide feedback on the lessons and homework at any time; if you have ideas to improve or enhance the course, please let the instructor know. The class builds on concepts from the prerequisites, so seek help as soon as you need it. Procrastination is the enemy in a design course: foresight, planning, and sustained effort will make this a rewarding experience and a basis for future engineering design work. \par}
+
+%\SyllabusNote[3bp]{Additional documents (e.g., Lab Safety Protocols, Learning Management System instructions, and Instructor Prerogative details) will be provided to cadets as needed.}
+
+% ---------------------------------------------------------------- 9
+\SyllabusRule*
+
+\SyllabusPageBreak
+
+\SyllabusSection*{Course Schedule}
+
+\begin{ScheduleTable}[cols={46.15,188.2,116.55,116.6}]
+\Lesson{1}{Course Intro}{}{}
+\Lesson{2}{Propositional Logic}{Rosen 1.1-1.2.5}{}
+\Lesson{3}{Logical Equivalence}{1.3.1-1.3.4}{HW1(Skills Review)}
+\Lesson{4}{Predicates \& Quantifiers}{1.4-1.5}{}
+\Lesson{5}{Intro to Proofs}{1.7}{HW2(L2-4)}
+\Lesson{6}{Sets \& Set Operations}{2.1-2.2}{}
+\Lesson{7}{Functions}{2.3}{HW3(L5-6)}
+\Lesson{8}{Sequences and Summations}{2.4}{}
+\Lesson{9}{Algorithms}{3.1-3.1.5}{HW4(L7-8)}
+\Lesson{10}{Growth of Functions}{3.2}{}
+\Lesson{11}{Complexity of Algorithms}{3.3-3.3.3}{HW5(L9-10)}
+\Lesson{12}{Mathematical Induction}{5.1}{}
+\Lesson{13}{Vectors}{}{HW6(L11-12)}
+\Lesson{14}{GR1 (L1-L12)}{}{}
+\Lesson{15}{Matrices}{}{}
+\Lesson{16}{Linear Maps \& Determinants}{}{}
+\Lesson{17}{Basis Vectors}{}{HW7(L13-L16)}
+\Lesson{18}{Eigenvalues \& Eigenvectors}{}{}
+\Lesson{19}{Conditional Probability}{B\&T 1.2-1.3}{HW8(L17-18)}
+\Lesson{20}{Bayes' Rule \& Independence}{1.4-1.5}{}
+\Lesson{21}{Discrete Random Variables}{2.1-2.2}{HW9(L19-20)}
+\Lesson{22}{Expectation and Variance}{2.3-2.4}{}
+\Lesson{23}{Joint PMFs}{2.5}{HW10(L21-22)}
+\Lesson{24}{Conditioning and Independence}{2.6-2.7}{}
+\Lesson{25}{Continuous RVs, PDFs, CDFs}{3.1-3.2}{HW11(L22-24)}
+\Lesson{26}{GR2 (L13-L24)}{}{}
+\Lesson{27}{Normal Random Variables}{3.3}{}
+\Lesson{28}{Multiple Random Variables}{3.4}{HW12(L25-27)}
+\Lesson{29}{Continuous Bayes' Rule}{3.5-3.6}{}
+\Lesson{30}{Derived Distributions}{4.1}{HW13(L28-29)}
+\Lesson{31}{Covariance and Correlation}{4.2}{}
+\Lesson{32}{Weak Law of Large Numbers}{5.1-5.2}{HW14(L30-31)}
+\Lesson{33}{Central Limit Theorem}{5.3-5.4}{}
+\Lesson{34}{Bayesian Inference}{8.1}{HW15(L32-33)}
+\Lesson{35}{Hypothesis Testing and MAP}{8.2}{}
+\Lesson{36}{LMS}{8.3-8.4}{}
+\Lesson{37}{Parameter Estimation}{9.1}{HW16(L34-36)}
+\Lesson{38}{GR3 (L25-36)}{}{}
+\Lesson{39}{Linear Regression}{9.2}{}
+\Lesson{40}{Binary Hypothesis Testing}{9.3}{}
+\Lesson{41}{Final Review}{}{HW17(L37-40)}
+\Lesson{}{Final Exam (L1-L41)}{}{}
+\end{ScheduleTable}
+
+\SyllabusNote{This schedule is subject to change as appropriate. Add or remove rows as needed for the course.}
+
+\SyllabusRule[15.98bp]
+
+\VersionStamp{Syllabus Template v2.0\ \ |\ \ HQ USAFA/DFVR\ \ |\ \ 2026}
+
+\end{document}
