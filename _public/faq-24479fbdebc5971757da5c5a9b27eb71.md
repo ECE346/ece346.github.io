@@ -76,7 +76,7 @@ The `git revert` command is used to create a new commit that undoes the changes 
 - **`clean`**: Removes untracked files and directories.
 - **`revert`**: Creates a new commit that undoes the changes of a previous commit, preserving the history.
 
-Each of these commands offers powerful ways to manage your Git repository and ensures that you can control and revert changes as needed. 
+Each of these commands offers powerful ways to manage your Git repository and ensures that you can control and revert changes as needed.
 
 ## Git: How to discard local changes
 
