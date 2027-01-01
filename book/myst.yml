@@ -20,12 +20,13 @@ project:
         - file: AI_policy.md
     - title: Course Materials
       children:
-        - file: logic.md
-        - file: proofs.md
+        - file: ./CourseMaterials/logic.md
+        - file: ./CourseMaterials/proofs.md
     - title: Supplementary
       children:
-        - file: SoftwareSetup.md
-        - file: faq.md
+        - file: ./Supplementary/integration.md
+        - file: ./Supplementary/SoftwareSetup.md
+        - file: ./Supplementary/faq.md
 site:
   options:
     logo: ece346.png
