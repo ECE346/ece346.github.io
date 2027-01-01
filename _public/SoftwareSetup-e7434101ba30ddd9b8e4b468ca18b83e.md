@@ -55,7 +55,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. Open a web browser and sign in to your GitHub account.
 1. In the upper-right corner, click your profile photo, then click `Settings`.
 
-    ```{image} ./figures/ssh1.png
+    ```{image} ../figures/ssh1.png
     :width: 140
     :align: center
     ```
@@ -63,14 +63,14 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 
 1. In the user settings sidebar, click `SSH` and `GPG keys`.
 
-    ```{image} ./figures/settings-sidebar-ssh-keys.png
+    ```{image} ../figures/settings-sidebar-ssh-keys.png
     :width: 180
     :align: center
     ```
     <br>
 1. Click `New SSH key`
 
-    ```{image} ./figures/ssh-add-ssh-key.png
+    ```{image} ../figures/ssh-add-ssh-key.png
     :width: 480
     :align: center
     ```
@@ -87,7 +87,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. Create a new folder named `ece346_wksp` in your home directory, e.g., `C:\Users\stanley.baek\ece346_wksp`.
 1. Right-click on the `ece346_wksp` folder and select `Git Bash Here` from the menu.
 1. From the GitHub repository you created in this [section](#CreateRepo), click Clone and copy the command that begins with `git clone` by clicking on the `copy` button as shown below.
-    ```{image} ./figures/GitClone.png
+    ```{image} ../figures/GitClone.png
     :width: 320
     :align: center
     ```
@@ -97,14 +97,14 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 
     **Note**: The gif animation below has been adapted from ECE382. You must use ECE346 in place of ECE382.
 
-    ```{image} ./figures/GitClone.gif
+    ```{image} ../figures/GitClone.gif
     :width: 680
     :align: center
     ```
     <br>
 1. The figure below shows an example of a local `ece346_wksp` folder on your computer.
 
-    ```{image} ./figures/workspace_folder.png
+    ```{image} ../figures/workspace_folder.png
     :width: 740
     :align: center
     ```
@@ -119,7 +119,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
     ```
 1. Verify the upstream repository has been added by typing `git remote -v` and press Enter.  You should now see two additional lines indicating `upstream` is the original repository you forked from.
 
-    ```{image} ./figures/GitAddUpstream.gif
+    ```{image} ../figures/GitAddUpstream.gif
     :width: 640
     :align: center
     ```
@@ -128,7 +128,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. If the instructor updates the code, you will be notified, and you will need to run `git pull upstream main` to get the latest updates.
 1. When you push or pull your code, `origin` will be used by default, which points to your own GitHub repository.
 
-    ```{image} ./figures/FetchUpstream.png
+    ```{image} ../figures/FetchUpstream.png
     :width: 320
     :align: center
     ```
@@ -145,7 +145,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. Download and install <a href="https://code.visualstudio.com/download" target="_blank">VS Code</a>. Choose the appropriate version for your operating system.
 1. During installation, ensure that you check the last four boxes (see image below) to integrate VS Code with Python and Git.
 
-    ```{image} ./figures/VSCode_Setup.png
+    ```{image} ../figures/VSCode_Setup.png
     :width: 580
     :align: center
     ```
@@ -159,7 +159,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. Choose `requirements.txt` (`requirements_linux.txt` for Mac or Linux users) to install the Python packages for this course.
 1. Wait for a few minutes until all the packages are installed.
 
-    ```{image} ./figures/VirtualEnvSetup.gif
+    ```{image} ../figures/VirtualEnvSetup.gif
     :width: 720
     :align: center
     ```
@@ -169,7 +169,7 @@ Skip this section and go [here](#CloneRepo) if you already have set up the SSH c
 1. Open `README.md` and enter your name as the author.  Save the file by pressing `Ctrl+s`.
 1. You should see a number 1 next to the `Source Control` icon.  Click on the icon and type **initial commit** in the message box, and then click the arrow next to the `Commit` button. Select `Commit & Push` from the dropdown menu.
 
-    ```{image} ./figures/GitCommitPush.gif
+    ```{image} ../figures/GitCommitPush.gif
     :width: 720
     :align: center
     ```
@@ -206,7 +206,7 @@ Do **not** take pictures of your computer screen using a mobile device or camera
 
 ### Deliverable 2
 - Provide a screenshot of your VS Code as shown below. Ensure that the `.venv` folder is visible under the `EXPLORER` window.
-```{image} ./figures/VSCode_Configured.png
+```{image} ../figures/VSCode_Configured.png
 :width: 620
 :align: center
 ```
