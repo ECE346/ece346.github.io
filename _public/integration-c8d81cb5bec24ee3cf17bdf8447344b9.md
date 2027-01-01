@@ -4,7 +4,7 @@
 
 Integration by parts is one of those techniques that shows up everywhere: differential equations, signal processing, probability, and even physics. It’s the calculus equivalent of a Swiss‑army knife. The idea is simple, but using it well takes practice — and that’s exactly what this guide is for.
 
-Below, I’ll walk through the intuition, the formula, and a series of worked examples. These examples come from a set of class notes in ECE 346, but I’ve expanded them with explanations, commentary, and checks so that anyone reading your blog can follow along.
+Below, I’ll walk through the intuition, the formula, and a series of worked examples. These examples come from a set of class notes in ECE 346, but I’ve expanded them with explanations, commentary, and checks so that you can follow each step.
 
 ---
 
@@ -91,7 +91,7 @@ The whole technique is about making the new integral **easier**.
 ---
 
 ## 4. Fully Worked Examples
-## (With Explanations for Students Who Struggle)
+## (With Step-by-Step Explanations)
 
 ### Example 1
 #### $\int x e^x\,dx$
@@ -337,6 +337,6 @@ Integration by parts becomes much easier once you understand:
 
 14. $\int x e^{-x^2}\,dx$
 
-15. $\int x^2 e^{-x^2}\,dx$
+15. $\int x^3 e^{-x^2}\,dx$
 
-16. $\int \ln(\sin x)\,dx$
+16. $\int \sin(\ln x)\,dx$
